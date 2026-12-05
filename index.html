@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Bloom of Princess Java — Interactive Experience</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & DM Sans sebagai padanan presisi Canva Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,700;1,9..40,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- TensorFlow.js & Google Teachable Machine Image Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            --brand-primary: #ca8887;
+            --brand-primary-dark: #b37170;
+            --brand-light: #fdf7f7;
+            --brand-text-dark: #5e3838;
+            --brand-text-muted: #7d5858;
+            --white: #ffffff;
+            --font-main: 'Canva Sans', 'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --transition-smooth: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #1a1212;
+            font-family: var(--font-main);
+            user-select: none;
+        }
+
+        /* ==========================================================================
+           2. Z-INDEX ARCHITECTURE (STRICT HIERARCHY)
+           Layer 1 (z-index: 1)  : Live Webcam Feed (Mirrored)
+           Layer 2 (z-index: 10) : 11 Floating Perfume Elements & Photobooth Rain Canvas
+           Layer 3 (z-index: 20) : Closed Gate Still, Opened Gate Video, Stage 5 Menu & QR Screen
+           Layer 4 (z-index: 30) : Header Banner, Dynamic Instruction Footer, Note Modal, Photobooth UI
+           Layer 5 (z-index: 40) : Start Experience Overlay
+           ========================================================================== */
+
+        /* --- LAYER 1: LIVE WEBCAM FEED (z-index: 1) --- */
+        #layer-webcam {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #webcam-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            display: block;
+        }
+
+        /* --- LAYER 2: 11 FLOATING PERFUME NOTES & PHOTOBOOTH RAIN (z-index: 10) --- */
+        #layer-floating-notes {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.9s ease, visibility 0.9s ease;
+        }
+
+        #layer-floating-notes.is-visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .floating-item {
+            position: absolute;
+            width: clamp(78px, 9.5vw, 138px);
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 20px rgba(82, 41, 40, 0.22));
+            will-change: transform, opacity;
+            opacity: 0;
+            transform: scale(0.6);
+            pointer-events: none;
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+        }
+
+        #layer-floating-notes.is-visible .floating-item {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        #layer-floating-notes.is-visible .floating-item:hover {
+            filter: drop-shadow(0 16px 28px rgba(202, 136, 135, 0.65)) brightness(1.05);
+            z-index: 12;
+        }
+
+        #layer-floating-notes.is-visible .floating-item:active {
+            transform: scale(0.94);
+        }
+
+        @keyframes floatGentleA {
+            0%, 100% { transform: translate3d(0, 0px, 0) rotate(-3deg); }
+            50%      { transform: translate3d(0, -18px, 0) rotate(4deg); }
+        }
+
+        @keyframes floatGentleB {
+            0%, 100% { transform: translate3d(0, 0px, 0) rotate(3deg); }
+            50%      { transform: translate3d(6px, -22px, 0) rotate(-4deg); }
+        }
+
+        @keyframes floatGentleC {
+            0%, 100% { transform: translate3d(0, 0px, 0) rotate(-2deg); }
+            50%      { transform: translate3d(-6px, -15px, 0) rotate(5deg); }
+        }
+
+        .floating-inner {
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Canvas Hujan Elemen Notes untuk Mode Photobooth (z-index: 11) */
+        #photobooth-rain-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 11;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #photobooth-rain-canvas.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- LAYER 3: GATES, STAGE 5 DUAL MENU & QR SCREEN (z-index: 20) --- */
+        #layer-stage-media {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* Gambar Statis Gerbang Tertutup */
+        #gate-closed-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            opacity: 1;
+            visibility: visible;
+            display: block;
+            z-index: 22;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+
+        #gate-closed-img.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Video Transisi Gerbang Terbuka */
+        #gate-opened-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 21;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #gate-opened-video.is-playing {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ==========================================================================
+           TAHAP 5A: LAYAR MENU PILIHAN DUA SECTION (PHOTOBOOTH & VOUCHER) (z-index: 24)
+           ========================================================================== */
+        #stage5-choice-screen {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(155deg, rgba(253, 247, 247, 0.96) 0%, rgba(246, 226, 226, 0.97) 55%, rgba(235, 202, 201, 0.98) 100%);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15vh 24px 36px;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 24;
+            transition: opacity 0.75s ease, visibility 0.75s ease;
+        }
+
+        #stage5-choice-screen.is-visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .choice-header {
+            text-align: center;
+            margin-bottom: clamp(20px, 3.5vh, 36px);
+            max-width: 640px;
+        }
+
+        .choice-eyebrow {
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--brand-primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .choice-title {
+            font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+            font-weight: 800;
+            color: var(--brand-text-dark);
+            line-height: 1.2;
+        }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(18px, 2.8vw, 32px);
+            max-width: 880px;
+            width: 100%;
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid rgba(202, 136, 135, 0.55);
+            border-radius: 28px;
+            padding: clamp(24px, 3.5vw, 38px) clamp(20px, 3vw, 32px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 18px 42px rgba(154, 96, 95, 0.14);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--brand-primary);
+            box-shadow: 0 24px 50px rgba(154, 96, 95, 0.24);
+        }
+
+        .choice-icon-badge {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fdf2f2 0%, #f5dada 100%);
+            border: 1.5px solid var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            color: var(--brand-primary-dark);
+        }
+
+        .choice-card-title {
+            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            font-weight: 800;
+            color: var(--brand-text-dark);
+            margin-bottom: 10px;
+        }
+
+        .choice-card-desc {
+            font-size: 0.94rem;
+            color: var(--brand-text-muted);
+            line-height: 1.55;
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .btn-brand-primary {
+            background-color: var(--brand-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 9999px;
+            padding: 14px 32px;
+            font-family: var(--font-main);
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(202, 136, 135, 0.4);
+            transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-brand-primary:hover:not(:disabled) {
+            background-color: var(--brand-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(202, 136, 135, 0.5);
+        }
+
+        .btn-brand-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-brand-outline {
+            background-color: rgba(255, 255, 255, 0.92);
+            color: var(--brand-primary-dark);
+            border: 2px solid var(--brand-primary);
+            border-radius: 9999px;
+            padding: 12px 26px;
+            font-family: var(--font-main);
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(139, 82, 81, 0.14);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-brand-outline:hover {
+            background-color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(139, 82, 81, 0.22);
+        }
+
+        /* ==========================================================================
+           TAHAP 5B: LAYAR VOUCHER QR PROPORSIONAL (z-index: 25)
+           ========================================================================== */
+        #qr-screen-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(155deg, #fdf7f7 0%, #f5e2e2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14vh 20px 28px;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 25;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+
+        #qr-screen-container.is-visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .qr-frame-wrapper {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        #qr-code-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 24px;
+            border: 2px solid rgba(202, 136, 135, 0.45);
+            box-shadow: 0 18px 44px rgba(139, 82, 81, 0.2);
+            background: var(--white);
+        }
+
+        .qr-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 26;
+        }
+
+        /* ==========================================================================
+           LAYER 4: HEADER, FOOTER CAPSULE, NOTE MODAL & PHOTOBOOTH CONTROLS (z-index: 30)
+           ========================================================================== */
+        #layer-ui {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 30;
+            pointer-events: none;
+        }
+
+        #main-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 31;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+        }
+
+        #header-banner-img {
+            width: 100%;
+            height: auto;
+            max-height: 13vh;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        #instruction-capsule {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 32;
+            background-color: var(--white);
+            border: 2px solid var(--brand-primary);
+            border-radius: 9999px;
+            padding: 12px 48px;
+            box-shadow: 0 10px 28px rgba(139, 82, 81, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 270px;
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+        }
+
+        #instruction-capsule.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(-50%, 24px);
+        }
+
+        #instruction-text {
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+            color: var(--brand-primary);
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            transition: opacity 0.25s ease;
+        }
+
+        #detection-progress-wrap {
+            position: absolute;
+            bottom: 4px;
+            left: 24px;
+            right: 24px;
+            height: 3px;
+            border-radius: 99px;
+            background: rgba(202, 136, 135, 0.18);
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        #detection-progress-wrap.is-active {
+            opacity: 1;
+        }
+
+        #detection-progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--brand-primary);
+            border-radius: 99px;
+            transition: width 0.08s linear;
+        }
+
+        /* ==========================================================================
+           MODAL KARTU PENJELASAN AROMA NOTES (TAHAP 4)
+           ========================================================================== */
+        #note-detail-backdrop {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 36;
+            background: rgba(42, 24, 24, 0.28);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        #note-detail-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .note-detail-card {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            background: linear-gradient(165deg, #ffffff 0%, #fdf7f7 100%);
+            border: 2px solid var(--brand-primary);
+            border-radius: 28px;
+            padding: 28px 26px 26px;
+            text-align: center;
+            box-shadow: 0 24px 55px rgba(82, 41, 40, 0.32);
+            transform: scale(0.88) translateY(14px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #note-detail-backdrop.is-open .note-detail-card {
+            transform: scale(1) translateY(0);
+        }
+
+        #btn-close-note-modal {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(202, 136, 135, 0.6);
+            background: var(--white);
+            color: var(--brand-primary-dark);
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        #btn-close-note-modal:hover {
+            background: var(--brand-primary);
+            color: var(--white);
+            transform: rotate(90deg);
+        }
+
+        .note-modal-image-wrap {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fdf2f2 30%, #f5dede 100%);
+            border: 1.5px solid rgba(202, 136, 135, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        #note-modal-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 10px rgba(82, 41, 40, 0.18));
+        }
+
+        #note-modal-category {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--white);
+            background-color: var(--brand-primary);
+            padding: 4px 14px;
+            border-radius: 9999px;
+            margin-bottom: 10px;
+        }
+
+        #note-modal-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--brand-text-dark);
+            margin-bottom: 10px;
+        }
+
+        #note-modal-desc {
+            font-size: 0.96rem;
+            line-height: 1.6;
+            color: var(--brand-text-muted);
+        }
+
+        /* ==========================================================================
+           INTERACTIVE PHOTOBOOTH CONTROLS & PREVIEW MODAL (TAHAP 5 - MODE PHOTOBOOTH)
+           ========================================================================== */
+        #photobooth-ui {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 33;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #photobooth-ui.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #photobooth-countdown {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(5rem, 15vw, 9rem);
+            font-weight: 800;
+            color: var(--white);
+            text-shadow: 0 8px 32px rgba(202, 136, 135, 0.9), 0 2px 10px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.25s ease, opacity 0.2s ease;
+        }
+
+        #photobooth-countdown.is-showing {
+            opacity: 1;
+        }
+
+        #photobooth-flash {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 39;
+            transition: opacity 0.35s ease;
+        }
+
+        #photobooth-flash.is-flashing {
+            opacity: 0.92;
+            transition: none;
+        }
+
+        .photobooth-bottom-bar {
+            position: fixed;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 0 24px;
+            pointer-events: none;
+        }
+
+        .photobooth-bottom-bar > * {
+            pointer-events: auto;
+        }
+
+        #btn-capture-photo {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: var(--white);
+            border: 4px solid var(--brand-primary);
+            padding: 5px;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(82, 41, 40, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #btn-capture-photo:hover:not(:disabled) {
+            transform: scale(1.07);
+            box-shadow: 0 16px 36px rgba(202, 136, 135, 0.6);
+        }
+
+        #btn-capture-photo:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        #btn-capture-photo:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .shutter-inner-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+        }
+
+        /* Modal Preview Hasil Foto */
+        #photobooth-preview-modal {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 38;
+            background: rgba(34, 20, 20, 0.82);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        #photobooth-preview-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .preview-card {
+            background: var(--brand-light);
+            border: 2px solid var(--brand-primary);
+            border-radius: 26px;
+            padding: 18px;
+            max-width: 92vw;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 26px 65px rgba(0, 0, 0, 0.45);
+        }
+
+        .preview-image-box {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 1.5px solid rgba(202, 136, 135, 0.45);
+            background: #1a1212;
+            margin-bottom: 16px;
+        }
+
+        #captured-photo-preview {
+            max-width: 100%;
+            max-height: 66vh;
+            width: auto;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .preview-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #ai-debug-badge {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 35;
+            background: rgba(26, 18, 18, 0.72);
+            color: #fdf7f7;
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            border: 1px solid rgba(202, 136, 135, 0.5);
+            display: none;
+        }
+
+        #reset-experience-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 35;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(6px);
+            border: 1.5px solid var(--brand-primary);
+            color: var(--brand-primary-dark);
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            cursor: pointer;
+            pointer-events: auto;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #reset-experience-btn.is-visible {
+            opacity: 0.92;
+            visibility: visible;
+        }
+
+        #reset-experience-btn:hover {
+            opacity: 1;
+            background: var(--white);
+            transform: scale(1.04);
+        }
+
+        /* ==========================================================================
+           3. TAHAP 0: START EXPERIENCE & PRELOAD OVERLAY (z-index: 40)
+           ========================================================================== */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 40;
+            background: linear-gradient(145deg, #fdf6f6 0%, #f4dede 50%, #e8c5c4 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            pointer-events: auto;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+
+        #start-overlay.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .start-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(202, 136, 135, 0.45);
+            border-radius: 32px;
+            padding: clamp(32px, 5vw, 52px) clamp(28px, 6vw, 64px);
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(154, 96, 95, 0.18);
+        }
+
+        .brand-subtitle {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--brand-primary);
+            margin-bottom: 10px;
+        }
+
+        .brand-title {
+            font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+            font-weight: 800;
+            color: #5e3838;
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
+
+        .brand-desc {
+            font-size: 0.98rem;
+            color: #7d5858;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        #btn-start-experience {
+            background-color: var(--brand-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 9999px;
+            padding: 16px 46px;
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(202, 136, 135, 0.45);
+            transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        #btn-start-experience:hover:not(:disabled) {
+            background-color: var(--brand-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(202, 136, 135, 0.55);
+        }
+
+        #btn-start-experience:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        #loading-status {
+            margin-top: 18px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--brand-primary-dark);
+            min-height: 22px;
+        }
+
+        #error-banner {
+            display: none;
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: #fff0f0;
+            border: 1px solid #e08b8b;
+            border-radius: 14px;
+            color: #a63a3a;
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        /* ==========================================================================
+           4. RESPONSIVE ADJUSTMENTS
+           ========================================================================== */
+        @media (max-width: 768px) {
+            #header-banner-img {
+                max-height: 9vh;
+            }
+            #instruction-capsule {
+                bottom: 28px;
+                padding: 10px 34px;
+                min-width: 220px;
+            }
+            .floating-item {
+                width: clamp(62px, 16vw, 96px);
+            }
+            .choice-grid {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+                gap: 14px;
+            }
+            .choice-card {
+                padding: 20px 18px;
+            }
+            .choice-icon-badge {
+                width: 52px;
+                height: 52px;
+                margin-bottom: 10px;
+            }
+            .choice-card-desc {
+                margin-bottom: 16px;
+                font-size: 0.88rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         LAYER 1 (z-index: 1): LIVE WEBCAM FEED
+         ====================================================================== -->
+    <div id="layer-webcam">
+        <video id="webcam-video" autoplay playsinline muted></video>
+    </div>
+
+    <!-- ======================================================================
+         LAYER 2 (z-index: 10): 11 FLOATING PERFUME ELEMENTS & PHOTOBOOTH RAIN
+         ====================================================================== -->
+    <div id="layer-floating-notes" aria-label="Elemen Aroma Parfum"></div>
+    <canvas id="photobooth-rain-canvas" aria-hidden="true"></canvas>
+
+    <!-- ======================================================================
+         LAYER 3 (z-index: 20): CLOSED GATE, OPENED GATE VIDEO, STAGE 5 MENU & QR
+         ====================================================================== -->
+    <div id="layer-stage-media">
+        <img id="gate-closed-img" alt="Gerbang Tertutup">
+        <video id="gate-opened-video" playsinline muted preload="auto"></video>
+
+        <!-- TAHAP 5A: LAYAR MENU PILIHAN DUA SECTION -->
+        <section id="stage5-choice-screen" aria-label="Menu Pilihan Pengalaman">
+            <div class="choice-header">
+                <div class="choice-eyebrow">The Essence Revealed</div>
+                <h2 class="choice-title">Lanjutkan Perjalanan Princess Java Anda</h2>
+            </div>
+
+            <div class="choice-grid">
+                <!-- SECTION 1: INTERACTIVE PHOTOBOOTH -->
+                <article class="choice-card">
+                    <div class="choice-icon-badge" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                            <circle cx="12" cy="13" r="4"></circle>
+                        </svg>
+                    </div>
+                    <h3 class="choice-card-title">Royal Javanese Photobooth</h3>
+                    <p class="choice-card-desc">
+                        Abadikan momenmu bersama hujan kelopak &amp; esensi aroma Princess Java.
+                    </p>
+                    <button id="btn-open-photobooth" type="button" class="btn-brand-primary">
+                        Buka Photobooth
+                    </button>
+                </article>
+
+                <!-- SECTION 2: EXCLUSIVE VOUCHER -->
+                <article class="choice-card">
+                    <div class="choice-icon-badge" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                    </div>
+                    <h3 class="choice-card-title">Claim Your Voucher</h3>
+                    <p class="choice-card-desc">
+                        Scan QR Code untuk mendapatkan penawaran spesial Project 1945.
+                    </p>
+                    <button id="btn-open-voucher" type="button" class="btn-brand-primary">
+                        Lihat Voucher QR
+                    </button>
+                </article>
+            </div>
+        </section>
+
+        <!-- TAHAP 5B: LAYAR QR VOUCHER -->
+        <div id="qr-screen-container">
+            <div class="qr-frame-wrapper">
+                <img id="qr-code-img" alt="Scan QR Code Voucher">
+            </div>
+            <div class="qr-actions-bar">
+                <button id="btn-qr-back-menu" type="button" class="btn-brand-outline">
+                    ← Kembali ke Menu Pilihan
+                </button>
+                <button id="btn-qr-restart" type="button" class="btn-brand-primary">
+                    ↺ Restart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         LAYER 4 (z-index: 30): HEADER BANNER, FOOTER CAPSULE, MODALS & PHOTOBOOTH UI
+         ====================================================================== -->
+    <div id="layer-ui">
+        <header id="main-header">
+            <img id="header-banner-img" alt="The Bloom of Princess Java - Project 1945">
+        </header>
+
+        <footer id="instruction-capsule" class="is-hidden" role="status" aria-live="polite">
+            <span id="instruction-text">Show the box</span>
+            <div id="detection-progress-wrap">
+                <div id="detection-progress-bar"></div>
+            </div>
+        </footer>
+
+        <!-- MODAL PENJELASAN AROMA NOTES (TAHAP 4) -->
+        <div id="note-detail-backdrop" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+            <div class="note-detail-card">
+                <button id="btn-close-note-modal" type="button" aria-label="Tutup deskripsi aroma">×</button>
+                <div class="note-modal-image-wrap">
+                    <img id="note-modal-img" src="" alt="">
+                </div>
+                <span id="note-modal-category">Top Note</span>
+                <h3 id="note-modal-title">Peach</h3>
+                <p id="note-modal-desc">Deskripsi karakter aroma.</p>
+            </div>
+        </div>
+
+        <!-- KONTROL KAMERA PHOTOBOOTH -->
+        <div id="photobooth-ui" aria-label="Kontrol Photobooth">
+            <div id="photobooth-countdown" aria-live="assertive">3</div>
+            <div class="photobooth-bottom-bar">
+                <button id="btn-pb-back-menu" type="button" class="btn-brand-outline">
+                    ← Menu Pilihan
+                </button>
+                <button id="btn-capture-photo" type="button" title="Ambil Foto" aria-label="Ambil Foto">
+                    <span class="shutter-inner-circle">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                            <circle cx="12" cy="13" r="4"></circle>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- FLASH EFEK KAMERA -->
+        <div id="photobooth-flash"></div>
+
+        <!-- MODAL PREVIEW & DOWNLOAD HASIL PHOTOBOOTH -->
+        <div id="photobooth-preview-modal" role="dialog" aria-modal="true" aria-label="Preview Hasil Photobooth">
+            <div class="preview-card">
+                <div class="preview-image-box">
+                    <img id="captured-photo-preview" alt="Hasil Foto Princess Java Photobooth">
+                </div>
+                <div class="preview-actions">
+                    <button id="btn-download-photo" type="button" class="btn-brand-primary">
+                        ⬇ Download Foto
+                    </button>
+                    <button id="btn-retake-photo" type="button" class="btn-brand-outline">
+                        ↻ Foto Ulang
+                    </button>
+                    <button id="btn-preview-back-menu" type="button" class="btn-brand-outline">
+                        ← Kembali ke Menu Pilihan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai-debug-badge">AI: -</div>
+
+        <button id="reset-experience-btn" type="button" title="Ulangi Pengalaman">
+            ↺ Restart
+        </button>
+    </div>
+
+    <!-- ======================================================================
+         TAHAP 0 (z-index: 40): START EXPERIENCE OVERLAY
+         ====================================================================== -->
+    <section id="start-overlay">
+        <div class="start-card">
+            <div class="brand-subtitle">Project 1945</div>
+            <h1 class="brand-title">The Bloom of Princess Java</h1>
+            <p class="brand-desc">
+                Izinkan akses kamera dan audio untuk memulai perjalanan interaktif wewangian Nusantara.
+            </p>
+            <button id="btn-start-experience" type="button" disabled>
+                Memuat Aset...
+            </button>
+            <div id="loading-status">Menyiapkan model AI & aset visual...</div>
+            <div id="error-banner"></div>
+        </div>
+    </section>
+
+    <!-- Audio Gamelan Looping -->
+    <audio id="bg-gamelan-audio" preload="auto" loop></audio>
+
+    <script>
+        /**
+         * ==========================================================================
+         * KONFIGURASI UTAMA (MUDAH DISESUAIKAN)
+         * ==========================================================================
+         */
+        const CONFIG = {
+            // URL Model Google Teachable Machine
+            teachableMachineURL: "https://teachablemachine.withgoogle.com/models/zMvGeBPiW/",
+
+            // Mirror input AI agar 100% cocok dengan kamera Teachable Machine saat training
+            mirrorAIInput: true,
+
+            // Tampilkan indikator pembacaan AI di pojok kiri bawah (ubah ke true untuk kalibrasi, false saat pameran)
+            showDebugBadge: false,
+
+            // Pengaturan Deteksi & Anti-False-Positive per Tahap
+            detection: {
+                predictionIntervalMs: 100, // 10 FPS
+                stage1_box: {
+                    confidenceThreshold: 0.88,
+                    marginOverSecond: 0.20,
+                    stabilityDurationMs: 1300,
+                    graceFramesAllowed: 1,
+                    requireSceneChange: false
+                },
+                stage3_notes: {
+                    // ULTRA-KETAT: Mencegah false positive dari wajah / tangan kosong / tembok
+                    confidenceThreshold: 0.975, // Wajib akurasi >= 97.5%
+                    marginOverSecond: 0.95,    // Skor kelas lain harus di bawah 2.5%
+                    stabilityDurationMs: 2200, // Wajib stabil 2.2 detik penuh tanpa putus
+                    graceFramesAllowed: 0,     // 0 toleransi: sekali turun, timer langsung reset
+                    requireSceneChange: true,  // Wajib ada objek baru yang diangkat ke depan kamera
+                    minSceneDiff: 14           // Ambang perubahan piksel dari kondisi awal stage 3
+                },
+                stage4_perfume: {
+                    confidenceThreshold: 0.93,
+                    marginOverSecond: 0.30,
+                    stabilityDurationMs: 1800,
+                    graceFramesAllowed: 2,
+                    requireSceneChange: false
+                }
+            },
+
+            // Nama Kelas pada Model Teachable Machine (Case-Insensitive / Partial Match)
+            classes: {
+                box: ["box", "kotak", "packaging"],
+                notes: ["notes", "note", "kertas", "paper", "card"],
+                perfume: ["perfume", "parfum", "bottle", "botol", "box"]
+            },
+
+            // Daftar File Aset di Folder Root
+            assets: {
+                header: "header.png",
+                gateClosed: "closed.webp",
+                gateOpenedVideo: "opened.webm",
+                qrCode: "qr-code.png",
+                gamelanAudio: "gamelan.mp3",
+                floatingNotes: [
+                    "amber.png",
+                    "blossom.png",
+                    "jasmine.png",
+                    "musk.png",
+                    "neroli.png",
+                    "orange.png",
+                    "peach.png",
+                    "pear.png",
+                    "sandalwood.png",
+                    "tuberose.png",
+                    "vanilla.png"
+                ]
+            },
+
+            // Deskripsi Lengkap 11 Elemen Aroma (Tahap 4)
+            notesDescriptions: {
+                "amber.png": {
+                    name: "Amber",
+                    category: "Base Note",
+                    description: "Hangat, resinous, dan sensual dengan sentuhan manis keemasan yang memberi kesan mewah serta tahan lama."
+                },
+                "blossom.png": {
+                    name: "Blossom",
+                    category: "Top Note",
+                    description: "Lembut, ringan, dan segar seperti kelopak bunga yang baru mekar di pagi hari."
+                },
+                "jasmine.png": {
+                    name: "Jasmine",
+                    category: "Middle Note",
+                    description: "Floral putih yang anggun, eksotis, dan feminin dengan nuansa harum melati keraton yang memikat."
+                },
+                "musk.png": {
+                    name: "Musk",
+                    category: "Base Note",
+                    description: "Lembut, creamy, dan menenangkan seperti aroma kulit hangat yang bersih dan intim."
+                },
+                "neroli.png": {
+                    name: "Neroli",
+                    category: "Top Note",
+                    description: "Segar, sedikit citrusy, dan floral pahit-manis dari bunga jeruk yang membangkitkan energi elegan."
+                },
+                "orange.png": {
+                    name: "Orange",
+                    category: "Top Note",
+                    description: "Cerah, juicy, dan menyegarkan dengan karakter jeruk manis yang ceria."
+                },
+                "peach.png": {
+                    name: "Peach",
+                    category: "Top Note",
+                    description: "Manis lembut, velvety, dan fruity yang memberi kesan hangat, ceria, dan menggoda."
+                },
+                "pear.png": {
+                    name: "Pear",
+                    category: "Top Note",
+                    description: "Segar, renyah, dan manis ringan berair yang memberikan kesan bersih dan modern."
+                },
+                "sandalwood.png": {
+                    name: "Sandalwood",
+                    category: "Base Note",
+                    description: "Kayu cendana yang creamy, hangat, dan menenangkan dengan karakter klasik Nusantara."
+                },
+                "tuberose.png": {
+                    name: "Tuberose",
+                    category: "Middle Note",
+                    description: "Floral sedap malam yang kaya, creamy, dan memabukkan dengan aura anggun nan memikat."
+                },
+                "vanilla.png": {
+                    name: "Vanilla",
+                    category: "Base Note",
+                    description: "Manis lembut, hangat, dan comforting yang membalut seluruh komposisi aroma menjadi harmonis."
+                }
+            },
+
+            videoBlendMode: "normal",
+
+            instructions: {
+                stage1: "Show the box",
+                stage2: "Show the notes",
+                stage3: "Show the perfume"
+            }
+        };
+
+        /**
+         * ==========================================================================
+         * POSISI BINGKAI ESTETIS UNTUK 11 ELEMEN FLOATING PARFUM
+         * ==========================================================================
+         */
+        const FLOATING_LAYOUTS = [
+            { top: "14%", left: "5%",    anim: "floatGentleA", dur: "4.6s", delay: "0.0s" },
+            { top: "32%", left: "3.5%",  anim: "floatGentleB", dur: "5.2s", delay: "0.4s" },
+            { top: "53%", left: "5%",    anim: "floatGentleC", dur: "4.8s", delay: "0.8s" },
+            { top: "72%", left: "7%",    anim: "floatGentleA", dur: "5.5s", delay: "0.2s" },
+            { top: "14%", right: "5%",   anim: "floatGentleB", dur: "4.9s", delay: "0.5s" },
+            { top: "33%", right: "3.5%", anim: "floatGentleC", dur: "5.4s", delay: "0.1s" },
+            { top: "54%", right: "5%",   anim: "floatGentleA", dur: "4.7s", delay: "0.7s" },
+            { top: "73%", right: "7%",   anim: "floatGentleB", dur: "5.1s", delay: "0.3s" },
+            { top: "12%", left: "24%",   anim: "floatGentleC", dur: "5.3s", delay: "0.6s" },
+            { top: "12%", right: "24%",  anim: "floatGentleA", dur: "4.5s", delay: "0.9s" },
+            { bottom: "14%", left: "22%",anim: "floatGentleB", dur: "5.0s", delay: "0.4s" }
+        ];
+
+        /**
+         * ==========================================================================
+         * STATE MANAGEMENT & GLOBAL VARIABLES
+         * ==========================================================================
+         */
+        const STATE = {
+            currentStage: 0,
+            stage5SubMode: "menu", // 'menu' | 'photobooth' | 'voucher'
+            model: null,
+            maxPredictions: 0,
+            classNames: [],
+            isPredicting: false,
+            lastPredictTime: 0,
+            animationFrameId: null,
+            detectionStartTime: null,
+            missedFramesCount: 0,
+            activeTargetClass: null,
+            mediaStream: null,
+            stageEnteredAt: 0,
+            baselineFrameData: null,
+            aiCanvas: document.createElement("canvas"),
+            aiCtx: null,
+
+            // Cache ImageBitmap / HTMLImageElement untuk rendering Canvas Photobooth berkecepatan tinggi
+            preloadedNoteImages: {},
+            headerImageObj: null,
+
+            // State Photobooth Rain Particles & Countdown
+            rainAnimationFrameId: null,
+            rainLastFrameTime: 0,
+            rainParticles: [],
+            countdownTimerId: null,
+            isCapturing: false,
+            lastCapturedDataURL: null
+        };
+
+        STATE.aiCanvas.width = 224;
+        STATE.aiCanvas.height = 224;
+        STATE.aiCtx = STATE.aiCanvas.getContext("2d", { willReadFrequently: true });
+
+        const DOM = {
+            startOverlay: document.getElementById("start-overlay"),
+            btnStart: document.getElementById("btn-start-experience"),
+            loadingStatus: document.getElementById("loading-status"),
+            errorBanner: document.getElementById("error-banner"),
+
+            webcamVideo: document.getElementById("webcam-video"),
+            floatingContainer: document.getElementById("layer-floating-notes"),
+            rainCanvas: document.getElementById("photobooth-rain-canvas"),
+
+            headerImg: document.getElementById("header-banner-img"),
+            gateClosedImg: document.getElementById("gate-closed-img"),
+            gateOpenedVideo: document.getElementById("gate-opened-video"),
+
+            // Stage 5 Views
+            stage5ChoiceScreen: document.getElementById("stage5-choice-screen"),
+            btnOpenPhotobooth: document.getElementById("btn-open-photobooth"),
+            btnOpenVoucher: document.getElementById("btn-open-voucher"),
+
+            qrContainer: document.getElementById("qr-screen-container"),
+            qrCodeImg: document.getElementById("qr-code-img"),
+            btnQrBackMenu: document.getElementById("btn-qr-back-menu"),
+            btnQrRestart: document.getElementById("btn-qr-restart"),
+
+            // Stage 4 Note Detail Modal
+            noteModalBackdrop: document.getElementById("note-detail-backdrop"),
+            btnCloseNoteModal: document.getElementById("btn-close-note-modal"),
+            noteModalImg: document.getElementById("note-modal-img"),
+            noteModalCategory: document.getElementById("note-modal-category"),
+            noteModalTitle: document.getElementById("note-modal-title"),
+            noteModalDesc: document.getElementById("note-modal-desc"),
+
+            // Photobooth Controls & Preview
+            photoboothUI: document.getElementById("photobooth-ui"),
+            photoboothCountdown: document.getElementById("photobooth-countdown"),
+            photoboothFlash: document.getElementById("photobooth-flash"),
+            btnPbBackMenu: document.getElementById("btn-pb-back-menu"),
+            btnCapturePhoto: document.getElementById("btn-capture-photo"),
+
+            photoboothPreviewModal: document.getElementById("photobooth-preview-modal"),
+            capturedPhotoPreview: document.getElementById("captured-photo-preview"),
+            btnDownloadPhoto: document.getElementById("btn-download-photo"),
+            btnRetakePhoto: document.getElementById("btn-retake-photo"),
+            btnPreviewBackMenu: document.getElementById("btn-preview-back-menu"),
+
+            // HUD
+            instructionCapsule: document.getElementById("instruction-capsule"),
+            instructionText: document.getElementById("instruction-text"),
+            progressWrap: document.getElementById("detection-progress-wrap"),
+            progressBar: document.getElementById("detection-progress-bar"),
+            debugBadge: document.getElementById("ai-debug-badge"),
+
+            resetBtn: document.getElementById("reset-experience-btn"),
+            gamelanAudio: document.getElementById("bg-gamelan-audio")
+        };
+
+        /**
+         * ==========================================================================
+         * INISIALISASI AWAL & PRELOADING ASET
+         * ==========================================================================
+         */
+        window.addEventListener("DOMContentLoaded", async () => {
+            if (CONFIG.showDebugBadge) {
+                DOM.debugBadge.style.display = "block";
+            }
+            applyConfiguredAssetSources();
+            buildFloatingNotesDOM();
+            bindInteractiveEventListeners();
+            await preloadResources();
+        });
+
+        function applyConfiguredAssetSources() {
+            DOM.headerImg.src = CONFIG.assets.header;
+            DOM.gateClosedImg.src = CONFIG.assets.gateClosed;
+            DOM.gateOpenedVideo.src = CONFIG.assets.gateOpenedVideo;
+            DOM.gateOpenedVideo.style.mixBlendMode = CONFIG.videoBlendMode;
+            DOM.qrCodeImg.src = CONFIG.assets.qrCode;
+            DOM.gamelanAudio.src = CONFIG.assets.gamelanAudio;
+        }
+
+        function buildFloatingNotesDOM() {
+            DOM.floatingContainer.innerHTML = "";
+            CONFIG.assets.floatingNotes.forEach((filename, index) => {
+                const layout = FLOATING_LAYOUTS[index % FLOATING_LAYOUTS.length];
+                const noteInfo = CONFIG.notesDescriptions[filename] || {
+                    name: filename.replace(".png", ""),
+                    category: "Perfume Note",
+                    description: "Esensi wangi khas Princess Java."
+                };
+
+                const wrapper = document.createElement("div");
+                wrapper.className = "floating-item";
+                wrapper.style.transitionDelay = `${index * 65}ms`;
+                wrapper.setAttribute("role", "button");
+                wrapper.setAttribute("tabindex", "0");
+                wrapper.setAttribute("aria-label", `Pelajari aroma ${noteInfo.name}`);
+
+                if (layout.top) wrapper.style.top = layout.top;
+                if (layout.bottom) wrapper.style.bottom = layout.bottom;
+                if (layout.left) wrapper.style.left = layout.left;
+                if (layout.right) wrapper.style.right = layout.right;
+
+                const img = document.createElement("img");
+                img.src = filename;
+                img.alt = noteInfo.name;
+                img.className = "floating-inner";
+                img.style.animation = `${layout.anim} ${layout.dur} ease-in-out ${layout.delay} infinite`;
+
+                // Event klik / tap pada elemen note di Tahap 4 (tidak mengganggu loop kamera)
+                wrapper.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (STATE.currentStage === 4) {
+                        openNoteDetailModal(filename);
+                    }
+                });
+
+                wrapper.addEventListener("keydown", (e) => {
+                    if ((e.key === "Enter" || e.key === " ") && STATE.currentStage === 4) {
+                        e.preventDefault();
+                        openNoteDetailModal(filename);
+                    }
+                });
+
+                wrapper.appendChild(img);
+                DOM.floatingContainer.appendChild(wrapper);
+            });
+        }
+
+        function bindInteractiveEventListeners() {
+            // Modal Penjelasan Aroma (Tahap 4)
+            DOM.btnCloseNoteModal.addEventListener("click", closeNoteDetailModal);
+            DOM.noteModalBackdrop.addEventListener("click", (e) => {
+                if (e.target === DOM.noteModalBackdrop) {
+                    closeNoteDetailModal();
+                }
+            });
+
+            // Stage 5 Menu Pilihan
+            DOM.btnOpenPhotobooth.addEventListener("click", () => {
+                enterStage5_PhotoboothMode();
+            });
+
+            DOM.btnOpenVoucher.addEventListener("click", () => {
+                enterStage5_VoucherMode();
+            });
+
+            // Stage 5B: Voucher QR Actions
+            DOM.btnQrBackMenu.addEventListener("click", () => {
+                enterStage5_ChoiceMenu();
+            });
+
+            DOM.btnQrRestart.addEventListener("click", () => {
+                enterStage1();
+            });
+
+            // Stage 5C: Photobooth Actions
+            DOM.btnPbBackMenu.addEventListener("click", () => {
+                enterStage5_ChoiceMenu();
+            });
+
+            DOM.btnCapturePhoto.addEventListener("click", () => {
+                if (!STATE.isCapturing) {
+                    startPhotoboothCaptureSequence();
+                }
+            });
+
+            DOM.btnDownloadPhoto.addEventListener("click", downloadCapturedPhoto);
+
+            DOM.btnRetakePhoto.addEventListener("click", () => {
+                closePhotoboothPreviewModal();
+            });
+
+            DOM.btnPreviewBackMenu.addEventListener("click", () => {
+                closePhotoboothPreviewModal();
+                enterStage5_ChoiceMenu();
+            });
+
+            // Tombol Global Restart
+            DOM.resetBtn.addEventListener("click", () => {
+                enterStage1();
+            });
+
+            // Resize Handler untuk Canvas Rain Photobooth
+            window.addEventListener("resize", () => {
+                if (STATE.currentStage === 5 && STATE.stage5SubMode === "photobooth") {
+                    syncRainCanvasResolution();
+                }
+            });
+        }
+
+        function preloadImage(src) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = async () => {
+                    if (img.decode) {
+                        try { await img.decode(); } catch (_) {}
+                    }
+                    resolve({ src, ok: true, img });
+                };
+                img.onerror = () => {
+                    console.error(`GAGAL MEMUAT GAMBAR: ${src}`);
+                    resolve({ src, ok: false, img: null });
+                };
+                img.src = src;
+            });
+        }
+
+        async function preloadResources() {
+            try {
+                DOM.loadingStatus.textContent = "Memuat model Teachable Machine...";
+                const modelURL = CONFIG.teachableMachineURL + "model.json";
+                const metadataURL = CONFIG.teachableMachineURL + "metadata.json";
+
+                STATE.model = await tmImage.load(modelURL, metadataURL);
+                STATE.maxPredictions = STATE.model.getTotalClasses();
+                STATE.classNames = STATE.model.getClassLabels();
+                console.info("Teachable Machine Classes Loaded:", STATE.classNames);
+
+                DOM.loadingStatus.textContent = "Memuat aset visual & audio...";
+                const imageList = [
+                    CONFIG.assets.header,
+                    CONFIG.assets.gateClosed,
+                    CONFIG.assets.qrCode,
+                    ...CONFIG.assets.floatingNotes
+                ];
+
+                const results = await Promise.all(imageList.map(preloadImage));
+
+                // Simpan referensi HTMLImageElement untuk kebutuhan rendering Canvas Photobooth
+                results.forEach((res) => {
+                    if (!res.ok || !res.img) return;
+                    if (res.src === CONFIG.assets.header) {
+                        STATE.headerImageObj = res.img;
+                    } else if (CONFIG.assets.floatingNotes.includes(res.src)) {
+                        STATE.preloadedNoteImages[res.src] = res.img;
+                    }
+                });
+
+                const closedResult = results.find(r => r.src === CONFIG.assets.gateClosed);
+                if (closedResult && !closedResult.ok) {
+                    showError(`File "${CONFIG.assets.gateClosed}" tidak ditemukan. Pastikan nama file dan huruf besar/kecilnya sama persis di folder root.`);
+                }
+
+                if (DOM.gateClosedImg.decode) {
+                    try { await DOM.gateClosedImg.decode(); } catch (_) {}
+                }
+
+                DOM.gateOpenedVideo.load();
+                DOM.gamelanAudio.load();
+
+                DOM.loadingStatus.textContent = "Siap dimulai!";
+                DOM.btnStart.textContent = "Start Experience";
+                DOM.btnStart.disabled = false;
+            } catch (error) {
+                console.error("Gagal memuat model/aset:", error);
+                showError("Gagal memuat model AI. Pastikan koneksi internet aktif dan URL model Teachable Machine valid.");
+                DOM.btnStart.textContent = "Coba Lagi";
+                DOM.btnStart.disabled = false;
+                DOM.btnStart.onclick = () => window.location.reload();
+            }
+        }
+
+        function showError(message) {
+            DOM.errorBanner.textContent = message;
+            DOM.errorBanner.style.display = "block";
+        }
+
+        /**
+         * ==========================================================================
+         * MODAL PENJELASAN AROMA NOTES (TAHAP 4)
+         * ==========================================================================
+         */
+        function openNoteDetailModal(filename) {
+            const info = CONFIG.notesDescriptions[filename];
+            if (!info) return;
+
+            DOM.noteModalImg.src = filename;
+            DOM.noteModalImg.alt = info.name;
+            DOM.noteModalCategory.textContent = info.category;
+            DOM.noteModalTitle.textContent = info.name;
+            DOM.noteModalDesc.textContent = info.description;
+
+            DOM.noteModalBackdrop.classList.add("is-open");
+        }
+
+        function closeNoteDetailModal() {
+            DOM.noteModalBackdrop.classList.remove("is-open");
+        }
+
+        /**
+         * ==========================================================================
+         * TAHAP 0 -> TAHAP 1: MULAI PENGALAMAN & IZIN KAMERA / AUDIO
+         * ==========================================================================
+         */
+        DOM.btnStart.addEventListener("click", async () => {
+            DOM.btnStart.disabled = true;
+            DOM.btnStart.textContent = "Mengaktifkan Kamera...";
+            DOM.errorBanner.style.display = "none";
+
+            try {
+                DOM.gamelanAudio.volume = 0.85;
+                try {
+                    await DOM.gamelanAudio.play();
+                    DOM.gamelanAudio.pause();
+                    DOM.gamelanAudio.currentTime = 0;
+                } catch (audioErr) {
+                    console.warn("Audio unlock standby:", audioErr);
+                }
+
+                const constraints = {
+                    audio: false,
+                    video: {
+                        facingMode: "user",
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                };
+
+                STATE.mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+                DOM.webcamVideo.srcObject = STATE.mediaStream;
+
+                await new Promise((resolve) => {
+                    DOM.webcamVideo.onloadedmetadata = () => {
+                        DOM.webcamVideo.play();
+                        resolve();
+                    };
+                });
+
+                enterStage1();
+            } catch (err) {
+                console.error("Error akses kamera:", err);
+                DOM.btnStart.disabled = false;
+                DOM.btnStart.textContent = "Start Experience";
+                showError("Akses kamera ditolak atau tidak tersedia. Mohon izinkan penggunaan kamera pada pengaturan browser Anda.");
+            }
+        });
+
+        /**
+         * ==========================================================================
+         * PEMBERSIHAN MEMORI & RESOURCE ANTAR-TAHAP
+         * ==========================================================================
+         */
+        function cleanupPhotoboothResources() {
+            // Hentikan loop animasi hujan partikel
+            if (STATE.rainAnimationFrameId) {
+                cancelAnimationFrame(STATE.rainAnimationFrameId);
+                STATE.rainAnimationFrameId = null;
+            }
+            STATE.rainParticles = [];
+
+            // Bersihkan timer hitung mundur jika sedang berjalan
+            if (STATE.countdownTimerId) {
+                clearInterval(STATE.countdownTimerId);
+                STATE.countdownTimerId = null;
+            }
+            STATE.isCapturing = false;
+            DOM.btnCapturePhoto.disabled = false;
+            DOM.photoboothCountdown.classList.remove("is-showing");
+            DOM.photoboothFlash.classList.remove("is-flashing");
+
+            // Kosongkan kanvas hujan
+            const ctx = DOM.rainCanvas.getContext("2d");
+            if (ctx) {
+                ctx.clearRect(0, 0, DOM.rainCanvas.width, DOM.rainCanvas.height);
+            }
+
+            // Tutup UI Photobooth & Modal Preview
+            DOM.rainCanvas.classList.remove("is-active");
+            DOM.photoboothUI.classList.remove("is-active");
+            closePhotoboothPreviewModal();
+        }
+
+        function closePhotoboothPreviewModal() {
+            DOM.photoboothPreviewModal.classList.remove("is-open");
+            // Bebaskan referensi data URL gambar besar dari memori DOM
+            DOM.capturedPhotoPreview.removeAttribute("src");
+            STATE.lastCapturedDataURL = null;
+        }
+
+        /**
+         * ==========================================================================
+         * TRANSISI STATE MACHINE (TAHAP 1 HINGGA TAHAP 5)
+         * ==========================================================================
+         */
+
+        // TAHAP 1: Standby di depan Gerbang Tertutup (Menunggu Box Parfum)
+        function enterStage1() {
+            STATE.currentStage = 1;
+            STATE.stage5SubMode = "menu";
+            STATE.stageEnteredAt = performance.now();
+            STATE.baselineFrameData = null;
+            resetStabilityTracker();
+
+            // Bersihkan seluruh modal, hujan partikel, dan sub-screen Tahap 5
+            closeNoteDetailModal();
+            cleanupPhotoboothResources();
+            DOM.stage5ChoiceScreen.classList.remove("is-visible");
+            DOM.qrContainer.classList.remove("is-visible");
+            DOM.resetBtn.classList.remove("is-visible");
+
+            DOM.gamelanAudio.pause();
+            DOM.gamelanAudio.currentTime = 0;
+
+            DOM.gateClosedImg.src = CONFIG.assets.gateClosed;
+            DOM.gateClosedImg.style.display = "block";
+            DOM.gateClosedImg.classList.remove("is-hidden");
+
+            DOM.gateOpenedVideo.classList.remove("is-playing");
+            DOM.gateOpenedVideo.pause();
+            DOM.gateOpenedVideo.currentTime = 0;
+
+            DOM.floatingContainer.classList.remove("is-visible");
+
+            updateFooterInstruction(CONFIG.instructions.stage1, true);
+            DOM.startOverlay.classList.add("is-hidden");
+
+            startDetectionLoop();
+        }
+
+        // TAHAP 2: Box Terdeteksi -> Putar Gamelan Looping & Video Gerbang Terbuka
+        function enterStage2_OpenGate() {
+            if (STATE.currentStage !== 1) return;
+            STATE.currentStage = 2;
+            STATE.stageEnteredAt = performance.now();
+            resetStabilityTracker();
+
+            DOM.gamelanAudio.loop = true;
+            DOM.gamelanAudio.play().catch((e) => console.warn("Gagal memutar gamelan:", e));
+
+            DOM.gateOpenedVideo.currentTime = 0;
+            DOM.gateOpenedVideo.classList.add("is-playing");
+
+            setTimeout(() => {
+                DOM.gateClosedImg.classList.add("is-hidden");
+            }, 150);
+
+            const onVideoComplete = () => {
+                DOM.gateOpenedVideo.removeEventListener("ended", onVideoComplete);
+                DOM.gateOpenedVideo.classList.remove("is-playing");
+                enterStage3_ReadyForNotes();
+            };
+
+            DOM.gateOpenedVideo.addEventListener("ended", onVideoComplete);
+
+            DOM.gateOpenedVideo.play().catch((err) => {
+                console.error("Video opened.webm gagal diputar otomatis, lanjut ke tahap berikutnya:", err);
+                onVideoComplete();
+            });
+        }
+
+        // TAHAP 3: Gerbang Sudah Terbuka -> Live Webcam Aktif (Menunggu Kertas Notes)
+        function enterStage3_ReadyForNotes() {
+            STATE.currentStage = 3;
+            STATE.stageEnteredAt = performance.now();
+            STATE.baselineFrameData = null;
+            resetStabilityTracker();
+            updateFooterInstruction(CONFIG.instructions.stage2, true);
+        }
+
+        // TAHAP 4: Kertas Notes Terdeteksi -> Munculkan 11 Elemen Floating Parfum Interaktif
+        function enterStage4_ShowFloatingNotes() {
+            if (STATE.currentStage !== 3) return;
+            STATE.currentStage = 4;
+            STATE.stageEnteredAt = performance.now();
+            STATE.baselineFrameData = null;
+            resetStabilityTracker();
+
+            DOM.floatingContainer.classList.add("is-visible");
+            updateFooterInstruction(CONFIG.instructions.stage3, true);
+        }
+
+        // TAHAP 5: Perfume Terdeteksi -> Hentikan AI & Buka Layar Pilihan Dua Section
+        function enterStage5_ChoiceMenu() {
+            // Bisa dipanggil dari Stage 4 (deteksi selesai) ataupun dari sub-mode Stage 5 (kembali ke menu)
+            if (STATE.currentStage !== 4 && STATE.currentStage !== 5) return;
+            STATE.currentStage = 5;
+            STATE.stage5SubMode = "menu";
+            STATE.stageEnteredAt = performance.now();
+
+            // Hentikan loop deteksi AI & tutup modal deskripsi aroma Tahap 4 secara otomatis
+            stopDetectionLoop();
+            closeNoteDetailModal();
+            cleanupPhotoboothResources();
+
+            // Sembunyikan 11 floating notes & kapsul instruksi bawah
+            DOM.floatingContainer.classList.remove("is-visible");
+            updateFooterInstruction("", false);
+
+            // Pastikan audio gamelan tetap menyala
+            if (DOM.gamelanAudio.paused) {
+                DOM.gamelanAudio.play().catch(() => {});
+            }
+
+            // Sembunyikan QR screen jika sedang terbuka, tampilkan Layar Menu Pilihan
+            DOM.qrContainer.classList.remove("is-visible");
+            DOM.stage5ChoiceScreen.classList.add("is-visible");
+            DOM.resetBtn.classList.add("is-visible");
+        }
+
+        // TAHAP 5 — SUB-MODE 1: INTERACTIVE PHOTOBOOTH
+        function enterStage5_PhotoboothMode() {
+            if (STATE.currentStage !== 5) return;
+            STATE.stage5SubMode = "photobooth";
+
+            DOM.stage5ChoiceScreen.classList.remove("is-visible");
+            DOM.qrContainer.classList.remove("is-visible");
+            DOM.resetBtn.classList.remove("is-visible");
+
+            DOM.rainCanvas.classList.add("is-active");
+            DOM.photoboothUI.classList.add("is-active");
+
+            startNotesRainEngine();
+        }
+
+        // TAHAP 5 — SUB-MODE 2: VOUCHER QR
+        function enterStage5_VoucherMode() {
+            if (STATE.currentStage !== 5) return;
+            STATE.stage5SubMode = "voucher";
+
+            cleanupPhotoboothResources();
+            DOM.stage5ChoiceScreen.classList.remove("is-visible");
+            DOM.resetBtn.classList.remove("is-visible"); // Sudah tersedia tombol Restart khusus di layar QR
+            DOM.qrContainer.classList.add("is-visible");
+        }
+
+        function updateFooterInstruction(text, visible) {
+            if (!visible) {
+                DOM.instructionCapsule.classList.add("is-hidden");
+                return;
+            }
+            DOM.instructionText.style.opacity = "0";
+            setTimeout(() => {
+                DOM.instructionText.textContent = text;
+                DOM.instructionText.style.opacity = "1";
+            }, 180);
+            DOM.instructionCapsule.classList.remove("is-hidden");
+        }
+
+        /**
+         * ==========================================================================
+         * ENGINE HUJAN ELEMEN NOTES (PHOTOBOOTH) & COMPOSITE CAPTURE
+         * ==========================================================================
+         */
+        function syncRainCanvasResolution() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            DOM.rainCanvas.width = Math.floor(window.innerWidth * dpr);
+            DOM.rainCanvas.height = Math.floor(window.innerHeight * dpr);
+            const ctx = DOM.rainCanvas.getContext("2d");
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function createRainParticle(spawnAboveScreen = true) {
+            const notesList = CONFIG.assets.floatingNotes;
+            const filename = notesList[Math.floor(Math.random() * notesList.length)];
+            const size = 46 + Math.random() * 54; // 46px - 100px
+            const viewW = window.innerWidth;
+            const viewH = window.innerHeight;
+
+            return {
+                filename,
+                x: Math.random() * viewW,
+                y: spawnAboveScreen ? -(size + Math.random() * viewH * 0.85) : Math.random() * viewH,
+                size,
+                speedY: 75 + Math.random() * 125, // piksel per detik
+                swayAmp: 12 + Math.random() * 24,
+                swayFreq: 0.8 + Math.random() * 1.4,
+                swayPhase: Math.random() * Math.PI * 2,
+                rotation: Math.random() * Math.PI * 2,
+                rotationSpeed: (Math.random() - 0.5) * 1.4, // radian per detik
+                opacity: 0.82 + Math.random() * 0.18
+            };
+        }
+
+        function startNotesRainEngine() {
+            syncRainCanvasResolution();
+
+            // Inisialisasi 26 partikel hujan notes agar tampak kaya namun tetap ringan di 60 FPS
+            const particleCount = window.innerWidth < 768 ? 18 : 26;
+            STATE.rainParticles = [];
+            for (let i = 0; i < particleCount; i++) {
+                STATE.rainParticles.push(createRainParticle(true));
+            }
+
+            STATE.rainLastFrameTime = performance.now();
+            const ctx = DOM.rainCanvas.getContext("2d");
+
+            const renderRainLoop = (now) => {
+                if (STATE.currentStage !== 5 || STATE.stage5SubMode !== "photobooth") {
+                    return;
+                }
+
+                const dt = Math.min((now - STATE.rainLastFrameTime) / 1000, 0.05);
+                STATE.rainLastFrameTime = now;
+
+                const viewW = window.innerWidth;
+                const viewH = window.innerHeight;
+
+                ctx.clearRect(0, 0, viewW, viewH);
+
+                for (let i = 0; i < STATE.rainParticles.length; i++) {
+                    const p = STATE.rainParticles[i];
+                    p.y += p.speedY * dt;
+                    p.swayPhase += p.swayFreq * dt;
+                    p.rotation += p.rotationSpeed * dt;
+
+                    const drawX = p.x + Math.sin(p.swayPhase) * p.swayAmp;
+
+                    // Daur ulang partikel jika melewati batas bawah layar
+                    if (p.y - p.size > viewH) {
+                        Object.assign(p, createRainParticle(true));
+                        p.y = -p.size;
+                    }
+
+                    const img = STATE.preloadedNoteImages[p.filename];
+                    if (img && img.complete && img.naturalWidth > 0) {
+                        const aspect = img.naturalHeight / img.naturalWidth;
+                        const drawW = p.size;
+                        const drawH = p.size * aspect;
+
+                        ctx.save();
+                        ctx.globalAlpha = p.opacity;
+                        ctx.translate(drawX, p.y);
+                        ctx.rotate(p.rotation);
+                        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                        ctx.restore();
+                    }
+                }
+
+                STATE.rainAnimationFrameId = requestAnimationFrame(renderRainLoop);
+            };
+
+            STATE.rainAnimationFrameId = requestAnimationFrame(renderRainLoop);
+        }
+
+        function startPhotoboothCaptureSequence() {
+            STATE.isCapturing = true;
+            DOM.btnCapturePhoto.disabled = true;
+
+            let count = 3;
+            DOM.photoboothCountdown.textContent = count;
+            DOM.photoboothCountdown.classList.add("is-showing");
+
+            STATE.countdownTimerId = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    DOM.photoboothCountdown.textContent = count;
+                } else {
+                    clearInterval(STATE.countdownTimerId);
+                    STATE.countdownTimerId = null;
+                    DOM.photoboothCountdown.classList.remove("is-showing");
+                    captureCompositePhoto();
+                }
+            }, 850);
+        }
+
+        function captureCompositePhoto() {
+            // Efek kilatan kamera (flash)
+            DOM.photoboothFlash.classList.add("is-flashing");
+            setTimeout(() => {
+                DOM.photoboothFlash.classList.remove("is-flashing");
+            }, 120);
+
+            const viewW = window.innerWidth;
+            const viewH = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // Gunakan <canvas> sementara yang langsung dibersihkan setelah ekspor dataURL
+            const tempCanvas = document.createElement("canvas");
+            tempCanvas.width = Math.floor(viewW * dpr);
+            tempCanvas.height = Math.floor(viewH * dpr);
+            const ctx = tempCanvas.getContext("2d");
+            ctx.scale(dpr, dpr);
+
+            // 1. Gambar Frame Webcam dengan proporsi object-fit: cover & efek mirror (scaleX(-1))
+            const vw = DOM.webcamVideo.videoWidth || viewW;
+            const vh = DOM.webcamVideo.videoHeight || viewH;
+            const screenRatio = viewW / viewH;
+            const videoRatio = vw / vh;
+
+            let sx = 0, sy = 0, sWidth = vw, sHeight = vh;
+            if (videoRatio > screenRatio) {
+                sWidth = vh * screenRatio;
+                sx = (vw - sWidth) / 2;
+            } else {
+                sHeight = vw / screenRatio;
+                sy = (vh - sHeight) / 2;
+            }
+
+            ctx.save();
+            ctx.translate(viewW, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(DOM.webcamVideo, sx, sy, sWidth, sHeight, 0, 0, viewW, viewH);
+            ctx.restore();
+
+            // 2. Gambar Posisi & Rotasi Elemen Falling Notes tepat pada detik pemotretan
+            for (let i = 0; i < STATE.rainParticles.length; i++) {
+                const p = STATE.rainParticles[i];
+                const img = STATE.preloadedNoteImages[p.filename];
+                if (img && img.complete && img.naturalWidth > 0) {
+                    const drawX = p.x + Math.sin(p.swayPhase) * p.swayAmp;
+                    const aspect = img.naturalHeight / img.naturalWidth;
+                    const drawW = p.size;
+                    const drawH = p.size * aspect;
+
+                    ctx.save();
+                    ctx.globalAlpha = p.opacity;
+                    ctx.translate(drawX, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                    ctx.restore();
+                }
+            }
+
+            // 3. Gambar Header Banner (header.png) di bagian atas sebagai bingkai resmi
+            const headerImg = STATE.headerImageObj || DOM.headerImg;
+            if (headerImg && headerImg.complete && headerImg.naturalWidth > 0) {
+                const headerRect = DOM.headerImg.getBoundingClientRect();
+                const targetW = viewW;
+                const targetH = headerRect.height > 0 ? headerRect.height : (viewW * (headerImg.naturalHeight / headerImg.naturalWidth));
+
+                // Replikasi object-fit: cover; object-position: top center
+                const imgRatio = headerImg.naturalWidth / headerImg.naturalHeight;
+                const boxRatio = targetW / targetH;
+                let hsx = 0, hsy = 0, hsW = headerImg.naturalWidth, hsH = headerImg.naturalHeight;
+
+                if (imgRatio > boxRatio) {
+                    hsW = headerImg.naturalHeight * boxRatio;
+                    hsx = (headerImg.naturalWidth - hsW) / 2;
+                } else {
+                    hsH = headerImg.naturalWidth / boxRatio;
+                    hsy = 0; // top center
+                }
+
+                ctx.drawImage(headerImg, hsx, hsy, hsW, hsH, 0, 0, targetW, targetH);
+            }
+
+            // Ekspor ke PNG & bebaskan buffer canvas sementara
+            try {
+                STATE.lastCapturedDataURL = tempCanvas.toDataURL("image/png");
+                DOM.capturedPhotoPreview.src = STATE.lastCapturedDataURL;
+                DOM.photoboothPreviewModal.classList.add("is-open");
+            } catch (err) {
+                console.error("Gagal merender hasil foto:", err);
+            } finally {
+                tempCanvas.width = 0;
+                tempCanvas.height = 0;
+                STATE.isCapturing = false;
+                DOM.btnCapturePhoto.disabled = false;
+            }
+        }
+
+        function downloadCapturedPhoto() {
+            if (!STATE.lastCapturedDataURL) return;
+            const link = document.createElement("a");
+            link.href = STATE.lastCapturedDataURL;
+            link.download = "Princess-Java-Photobooth.png";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        /**
+         * ==========================================================================
+         * LOOP PREDIKSI COMPUTER VISION & LOGIKA ANTI-FLICKER / ANTI-FALSE-POSITIVE
+         * ==========================================================================
+         */
+        function startDetectionLoop() {
+            if (STATE.animationFrameId) {
+                cancelAnimationFrame(STATE.animationFrameId);
+            }
+            STATE.lastPredictTime = 0;
+            STATE.animationFrameId = requestAnimationFrame(detectionLoop);
+        }
+
+        function stopDetectionLoop() {
+            if (STATE.animationFrameId) {
+                cancelAnimationFrame(STATE.animationFrameId);
+                STATE.animationFrameId = null;
+            }
+            resetStabilityTracker();
+        }
+
+        async function detectionLoop(timestamp) {
+            if (STATE.currentStage === 5) return;
+
+            if (
+                !STATE.isPredicting &&
+                STATE.model &&
+                DOM.webcamVideo.readyState >= 2 &&
+                timestamp - STATE.lastPredictTime >= CONFIG.detection.predictionIntervalMs
+            ) {
+                STATE.isPredicting = true;
+                STATE.lastPredictTime = timestamp;
+
+                try {
+                    await runPrediction();
+                } catch (err) {
+                    console.error("Prediction frame error:", err);
+                } finally {
+                    STATE.isPredicting = false;
+                }
+            }
+
+            STATE.animationFrameId = requestAnimationFrame(detectionLoop);
+        }
+
+        function matchesTargetKeywords(predictedClassName, keywords) {
+            const normalized = predictedClassName.toLowerCase().trim();
+            return keywords.some((kw) => normalized.includes(kw.toLowerCase()));
+        }
+
+        function captureMirroredFrameForAI() {
+            const vw = DOM.webcamVideo.videoWidth;
+            const vh = DOM.webcamVideo.videoHeight;
+            if (!vw || !vh) return DOM.webcamVideo;
+
+            const size = Math.min(vw, vh);
+            const sx = (vw - size) / 2;
+            const sy = (vh - size) / 2;
+
+            STATE.aiCtx.save();
+            if (CONFIG.mirrorAIInput) {
+                STATE.aiCtx.translate(224, 0);
+                STATE.aiCtx.scale(-1, 1);
+            }
+            STATE.aiCtx.drawImage(DOM.webcamVideo, sx, sy, size, size, 0, 0, 224, 224);
+            STATE.aiCtx.restore();
+
+            return STATE.aiCanvas;
+        }
+
+        // Hitung perbedaan visual area tengah (56..168) terhadap baseline awal stage
+        function computeCenterSceneDifference() {
+            const currentData = STATE.aiCtx.getImageData(56, 56, 112, 112).data;
+            if (!STATE.baselineFrameData) {
+                STATE.baselineFrameData = new Uint8ClampedArray(currentData);
+                return 0;
+            }
+
+            let totalDiff = 0;
+            const pixelCount = currentData.length / 4;
+            for (let i = 0; i < currentData.length; i += 4) {
+                const dr = Math.abs(currentData[i] - STATE.baselineFrameData[i]);
+                const dg = Math.abs(currentData[i + 1] - STATE.baselineFrameData[i + 1]);
+                const db = Math.abs(currentData[i + 2] - STATE.baselineFrameData[i + 2]);
+                totalDiff += (dr + dg + db) / 3;
+            }
+            return totalDiff / pixelCount;
+        }
+
+        async function runPrediction() {
+            if (STATE.currentStage === 2) return;
+
+            const elapsedSinceStage = performance.now() - STATE.stageEnteredAt;
+
+            // Jeda 1.3 detik setelah transisi stage sebelum merekam baseline latar kosong
+            if (elapsedSinceStage < 1300) {
+                return;
+            }
+
+            const inputElement = captureMirroredFrameForAI();
+            const sceneDiff = computeCenterSceneDifference();
+
+            // 200ms pertama dipakai hanya untuk mengunci gambar latar kosong sebagai baseline
+            if (elapsedSinceStage < 1500) {
+                return;
+            }
+
+            const predictions = await STATE.model.predict(inputElement);
+
+            const sorted = [...predictions].sort((a, b) => b.probability - a.probability);
+            const topPrediction = sorted[0];
+            const secondPrediction = sorted[1] || { probability: 0 };
+            const margin = topPrediction.probability - secondPrediction.probability;
+
+            if (CONFIG.showDebugBadge) {
+                DOM.debugBadge.textContent = `S${STATE.currentStage} | ${topPrediction.className}: ${(topPrediction.probability * 100).toFixed(1)}% | Δ:${(margin * 100).toFixed(1)}% | Diff:${sceneDiff.toFixed(1)}`;
+            }
+
+            let targetKeywords = null;
+            let stageRule = null;
+
+            if (STATE.currentStage === 1) {
+                targetKeywords = CONFIG.classes.box;
+                stageRule = CONFIG.detection.stage1_box;
+            } else if (STATE.currentStage === 3) {
+                targetKeywords = CONFIG.classes.notes;
+                stageRule = CONFIG.detection.stage3_notes;
+            } else if (STATE.currentStage === 4) {
+                targetKeywords = CONFIG.classes.perfume;
+                stageRule = CONFIG.detection.stage4_perfume;
+            }
+
+            if (!targetKeywords || !stageRule) return;
+
+            const passesSceneCheck = !stageRule.requireSceneChange || (sceneDiff >= stageRule.minSceneDiff);
+
+            const isMatched =
+                passesSceneCheck &&
+                topPrediction.probability >= stageRule.confidenceThreshold &&
+                margin >= stageRule.marginOverSecond &&
+                matchesTargetKeywords(topPrediction.className, targetKeywords);
+
+            if (isMatched) {
+                STATE.missedFramesCount = 0;
+
+                if (!STATE.detectionStartTime) {
+                    STATE.detectionStartTime = performance.now();
+                    STATE.activeTargetClass = topPrediction.className;
+                }
+
+                const elapsed = performance.now() - STATE.detectionStartTime;
+                const progressPct = Math.min(100, (elapsed / stageRule.stabilityDurationMs) * 100);
+
+                DOM.progressWrap.classList.add("is-active");
+                DOM.progressBar.style.width = `${progressPct}%`;
+
+                if (elapsed >= stageRule.stabilityDurationMs) {
+                    resetStabilityTracker();
+                    triggerStageAdvancement();
+                }
+            } else {
+                const maxGrace = stageRule.graceFramesAllowed || 0;
+                if (STATE.detectionStartTime && STATE.missedFramesCount < maxGrace) {
+                    STATE.missedFramesCount++;
+                } else {
+                    resetStabilityTracker();
+                }
+            }
+        }
+
+        function resetStabilityTracker() {
+            STATE.detectionStartTime = null;
+            STATE.missedFramesCount = 0;
+            STATE.activeTargetClass = null;
+            DOM.progressWrap.classList.remove("is-active");
+            DOM.progressBar.style.width = "0%";
+        }
+
+        function triggerStageAdvancement() {
+            if (STATE.currentStage === 1) {
+                enterStage2_OpenGate();
+            } else if (STATE.currentStage === 3) {
+                enterStage4_ShowFloatingNotes();
+            } else if (STATE.currentStage === 4) {
+                enterStage5_ChoiceMenu();
+            }
+        }
+    </script>
+</body>
+</html>
