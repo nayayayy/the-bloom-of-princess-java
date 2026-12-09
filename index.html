@@ -5,19 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>The Bloom of Princess Java — Interactive Experience</title>
     
-    <!-- Google Fonts: Plus Jakarta Sans & DM Sans sebagai padanan presisi Canva Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,700;1,9..40,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- TensorFlow.js & Google Teachable Machine Image Library -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
 
     <style>
-        /* ==========================================================================
-           1. CSS VARIABLES & RESET
-           ========================================================================== */
         :root {
             --brand-primary: #ca8887;
             --brand-primary-dark: #b37170;
@@ -45,17 +40,6 @@
             user-select: none;
         }
 
-        /* ==========================================================================
-           2. Z-INDEX ARCHITECTURE (STRICT HIERARCHY)
-           Layer 1 (z-index: 1)  : Live Webcam Feed (Mirrored)
-           Layer 2 (z-index: 10) : 11 Floating Perfume Elements & Photobooth Rain Canvas
-           Layer 3 (z-index: 20) : Closed Gate Still, Opened Gate Video, Stage 5 Menu & QR Screen
-           Layer 4 (z-index: 30) : Header Banner, Dynamic Instruction Footer, Note Modal, Photobooth UI
-           Layer 5 (z-index: 40) : Start Experience Overlay
-           Layer 6 (z-index: 45) : Global Bilingual Switcher Pill (Bottom-Left Floating)
-           ========================================================================== */
-
-        /* --- LANGUAGE SWITCHER PILL (z-index: 45 - BOTTOM LEFT) --- */
         #lang-switcher-container {
             position: fixed;
             bottom: clamp(16px, 2.5vh, 24px);
@@ -259,9 +243,6 @@
             visibility: visible;
         }
 
-        /* ==========================================================================
-           TAHAP 5A: LAYAR MENU PILIHAN DUA SECTION (PHOTOBOOTH & VOUCHER) (z-index: 24)
-           ========================================================================== */
         #stage5-choice-screen {
             position: absolute;
             inset: 0;
@@ -416,9 +397,6 @@
             box-shadow: 0 10px 22px rgba(139, 82, 81, 0.22);
         }
 
-        /* ==========================================================================
-           TAHAP 5B: LAYAR VOUCHER QR PROPORSIONAL + EFEK BERCAK SPRAY BACKGROUND (z-index: 25)
-           ========================================================================== */
         #qr-screen-container {
             position: absolute;
             inset: 0;
@@ -515,9 +493,6 @@
             gap: 12px;
         }
 
-        /* ==========================================================================
-           LAYER 4: HEADER, FOOTER CAPSULE, NOTE MODAL & PHOTOBOOTH CONTROLS (z-index: 30)
-           ========================================================================== */
         #layer-ui {
             position: fixed;
             inset: 0;
@@ -606,9 +581,6 @@
             transition: width 0.08s linear;
         }
 
-        /* ==========================================================================
-           MODAL KARTU PENJELASAN AROMA NOTES (TAHAP 4)
-           ========================================================================== */
         #note-detail-backdrop {
             position: fixed;
             inset: 0;
@@ -723,9 +695,6 @@
             color: var(--brand-text-muted);
         }
 
-        /* ==========================================================================
-           INTERACTIVE PHOTOBOOTH CONTROLS & PREVIEW MODAL (TAHAP 5 - MODE PHOTOBOOTH)
-           ========================================================================== */
         #photobooth-ui {
             position: fixed;
             inset: 0;
@@ -955,9 +924,6 @@
             transform: scale(1.04);
         }
 
-        /* ==========================================================================
-           3. TAHAP 0: START EXPERIENCE & PRELOAD OVERLAY (z-index: 40)
-           ========================================================================== */
         #start-overlay {
             position: fixed;
             inset: 0;
@@ -1061,9 +1027,6 @@
             line-height: 1.45;
         }
 
-        /* ==========================================================================
-           4. RESPONSIVE ADJUSTMENTS
-           ========================================================================== */
         @media (max-width: 768px) {
             #lang-switcher-container {
                 bottom: 12px;
@@ -1118,35 +1081,22 @@
 </head>
 <body>
 
-    <!-- ======================================================================
-         GLOBAL LANGUAGE SWITCHER PILL (z-index: 45 - BOTTOM LEFT FLOATING)
-         ====================================================================== -->
     <div id="lang-switcher-container" role="group" aria-label="Pilihan Bahasa / Language Switcher">
         <button id="btn-lang-id" type="button" class="lang-btn is-active" data-lang="id" aria-pressed="true">ID</button>
         <button id="btn-lang-en" type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
     </div>
 
-    <!-- ======================================================================
-         LAYER 1 (z-index: 1): LIVE WEBCAM FEED
-         ====================================================================== -->
     <div id="layer-webcam">
         <video id="webcam-video" autoplay playsinline muted></video>
     </div>
 
-    <!-- ======================================================================
-         LAYER 2 (z-index: 10): 11 FLOATING PERFUME ELEMENTS & PHOTOBOOTH RAIN
-         ====================================================================== -->
     <div id="layer-floating-notes" aria-label="Elemen Aroma Parfum"></div>
     <canvas id="photobooth-rain-canvas" aria-hidden="true"></canvas>
 
-    <!-- ======================================================================
-         LAYER 3 (z-index: 20): CLOSED GATE, OPENED GATE VIDEO, STAGE 5 MENU & QR
-         ====================================================================== -->
     <div id="layer-stage-media">
         <img id="gate-closed-img" alt="Gerbang Tertutup">
         <video id="gate-opened-video" playsinline muted preload="auto"></video>
 
-        <!-- TAHAP 5A: LAYAR MENU PILIHAN DUA SECTION -->
         <section id="stage5-choice-screen" aria-label="Menu Pilihan Pengalaman">
             <div class="choice-header">
                 <div id="choice-eyebrow" class="choice-eyebrow">The Essence Revealed</div>
@@ -1154,7 +1104,6 @@
             </div>
 
             <div class="choice-grid">
-                <!-- SECTION 1: INTERACTIVE PHOTOBOOTH -->
                 <article class="choice-card">
                     <div class="choice-icon-badge" aria-hidden="true">
                         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1211,9 +1160,6 @@
         </div>
     </div>
 
-    <!-- ======================================================================
-         LAYER 4 (z-index: 30): HEADER BANNER, FOOTER CAPSULE, MODALS & PHOTOBOOTH UI
-         ====================================================================== -->
     <div id="layer-ui">
         <header id="main-header">
             <img id="header-banner-img" alt="The Bloom of Princess Java - Project 1945">
@@ -1226,7 +1172,6 @@
             </div>
         </footer>
 
-        <!-- MODAL PENJELASAN AROMA NOTES (TAHAP 4) -->
         <div id="note-detail-backdrop" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
             <div class="note-detail-card">
                 <button id="btn-close-note-modal" type="button" aria-label="Tutup deskripsi aroma">×</button>
@@ -1287,9 +1232,6 @@
         </button>
     </div>
 
-    <!-- ======================================================================
-         TAHAP 0 (z-index: 40): START EXPERIENCE OVERLAY
-         ====================================================================== -->
     <section id="start-overlay">
         <div class="start-card">
             <div class="brand-subtitle">Project 1945</div>
@@ -1310,11 +1252,6 @@
     <audio id="sfx-spray-audio" preload="auto"></audio>
 
     <script>
-        /**
-         * ==========================================================================
-         * KAMUS TERJEMAHAN DWIBAHASA (INDONESIA & ENGLISH)
-         * ==========================================================================
-         */
         const TRANSLATIONS = {
             id: {
                 startDesc: "Izinkan akses kamera & audio untuk memulai pengalaman menjadi Princess of Java.",
@@ -1394,11 +1331,6 @@
             }
         };
 
-        /**
-         * ==========================================================================
-         * KONFIGURASI UTAMA (MUDAH DISESUAIKAN)
-         * ==========================================================================
-         */
         const CONFIG = {
             teachableMachineURL: "https://teachablemachine.withgoogle.com/models/zMvGeBPiW/",
             mirrorAIInput: true,
@@ -1458,7 +1390,6 @@
                 ]
             },
 
-            // Deskripsi Dwibahasa Lengkap 11 Elemen Aroma (Tahap 4)
             notesDescriptions: {
                 "amber.png": {
                     name: "Amber",
@@ -1553,11 +1484,6 @@
             videoBlendMode: "normal"
         };
 
-        /**
-         * ==========================================================================
-         * POSISI BINGKAI ESTETIS UNTUK 11 ELEMEN FLOATING PARFUM
-         * ==========================================================================
-         */
         const FLOATING_LAYOUTS = [
             { top: "14%", left: "5%",    anim: "floatGentleA", dur: "4.6s", delay: "0.0s" },
             { top: "32%", left: "3.5%",  anim: "floatGentleB", dur: "5.2s", delay: "0.4s" },
@@ -1572,13 +1498,8 @@
             { bottom: "14%", left: "22%",anim: "floatGentleB", dur: "5.0s", delay: "0.4s" }
         ];
 
-        /**
-         * ==========================================================================
-         * STATE MANAGEMENT & GLOBAL VARIABLES
-         * ==========================================================================
-         */
         const STATE = {
-            lang: "id", // 'id' | 'en'
+            lang: "id",
             assetsReady: false,
             assetsLoadFailed: false,
             lastErrorKey: null,
@@ -1586,7 +1507,7 @@
             activeModalNoteFile: null,
 
             currentStage: 0,
-            stage5SubMode: "menu", // 'menu' | 'photobooth' | 'voucher'
+            stage5SubMode: "menu",
             model: null,
             maxPredictions: 0,
             classNames: [],
@@ -1636,7 +1557,6 @@
             gateClosedImg: document.getElementById("gate-closed-img"),
             gateOpenedVideo: document.getElementById("gate-opened-video"),
 
-            // Stage 5 Views
             stage5ChoiceScreen: document.getElementById("stage5-choice-screen"),
             choiceEyebrow: document.getElementById("choice-eyebrow"),
             choiceTitle: document.getElementById("choice-title"),
@@ -1653,7 +1573,6 @@
             btnQrBackMenu: document.getElementById("btn-qr-back-menu"),
             btnQrRestart: document.getElementById("btn-qr-restart"),
 
-            // Stage 4 Note Detail Modal
             noteModalBackdrop: document.getElementById("note-detail-backdrop"),
             btnCloseNoteModal: document.getElementById("btn-close-note-modal"),
             noteModalImg: document.getElementById("note-modal-img"),
@@ -1661,7 +1580,6 @@
             noteModalTitle: document.getElementById("note-modal-title"),
             noteModalDesc: document.getElementById("note-modal-desc"),
 
-            // Photobooth Controls & Preview
             photoboothUI: document.getElementById("photobooth-ui"),
             photoboothCountdown: document.getElementById("photobooth-countdown"),
             photoboothFlash: document.getElementById("photobooth-flash"),
@@ -1674,7 +1592,6 @@
             btnRetakePhoto: document.getElementById("btn-retake-photo"),
             btnPreviewBackMenu: document.getElementById("btn-preview-back-menu"),
 
-            // HUD
             instructionCapsule: document.getElementById("instruction-capsule"),
             instructionText: document.getElementById("instruction-text"),
             progressWrap: document.getElementById("detection-progress-wrap"),
@@ -1686,11 +1603,6 @@
             sprayAudio: document.getElementById("sfx-spray-audio")
         };
 
-        /**
-         * ==========================================================================
-         * PENGELOLAAN BAHASA (BILINGUAL ENGINE ID / EN)
-         * ==========================================================================
-         */
         function t() {
             return TRANSLATIONS[STATE.lang] || TRANSLATIONS.id;
         }
@@ -1704,7 +1616,6 @@
                 localStorage.setItem("princess_java_lang", lang);
             } catch (_) {}
 
-            // Update status tombol switcher
             DOM.btnLangId.classList.toggle("is-active", lang === "id");
             DOM.btnLangId.setAttribute("aria-pressed", String(lang === "id"));
             DOM.btnLangEn.classList.toggle("is-active", lang === "en");
@@ -1716,7 +1627,6 @@
         function applyTranslationsToUI() {
             const dict = t();
 
-            // 1. Layar Start Overlay
             DOM.startBrandDesc.textContent = dict.startDesc;
             if (STATE.assetsLoadFailed) {
                 DOM.btnStart.textContent = dict.btnRetry;
@@ -1728,7 +1638,6 @@
                 DOM.loadingStatus.textContent = dict.loadingInit;
             }
 
-            // Re-render pesan error aktif jika ada
             if (STATE.lastErrorKey && DOM.errorBanner.style.display === "block") {
                 const errFnOrStr = dict[STATE.lastErrorKey];
                 DOM.errorBanner.textContent = typeof errFnOrStr === "function"
@@ -1736,7 +1645,6 @@
                     : errFnOrStr;
             }
 
-            // 2. Instruksi Kapsul Bawah sesuai tahap aktif
             if (STATE.currentStage === 1) {
                 DOM.instructionText.textContent = dict.instructions.stage1;
             } else if (STATE.currentStage === 3) {
@@ -1745,14 +1653,13 @@
                 DOM.instructionText.textContent = dict.instructions.stage3;
             }
 
-            // 3. Aria-label 11 elemen floating notes
+
             const floatingItems = DOM.floatingContainer.querySelectorAll(".floating-item");
             floatingItems.forEach((item) => {
                 const noteName = item.dataset.noteName || "";
                 item.setAttribute("aria-label", dict.ariaExploreNote(noteName));
             });
 
-            // 4. Modal Detail Aroma (jika sedang terbuka)
             DOM.btnCloseNoteModal.setAttribute("aria-label", dict.ariaCloseNote);
             if (STATE.activeModalNoteFile && DOM.noteModalBackdrop.classList.contains("is-open")) {
                 const info = CONFIG.notesDescriptions[STATE.activeModalNoteFile];
@@ -1761,7 +1668,6 @@
                 }
             }
 
-            // 5. Stage 5: Menu Pilihan Dua Section
             DOM.choiceEyebrow.textContent = dict.choiceEyebrow;
             DOM.choiceTitle.textContent = dict.choiceTitle;
             DOM.pbCardTitle.textContent = dict.pbCardTitle;
@@ -1771,11 +1677,9 @@
             DOM.voucherCardDesc.textContent = dict.voucherCardDesc;
             DOM.btnOpenVoucher.textContent = dict.btnOpenVoucher;
 
-            // 6. Stage 5B: Layar QR Voucher
             DOM.btnQrBackMenu.textContent = dict.btnBackMenu;
             DOM.btnQrRestart.textContent = dict.btnRestart;
 
-            // 7. Stage 5C: Photobooth UI & Preview Modal
             DOM.btnPbBackMenu.textContent = dict.btnPbBackMenu;
             DOM.btnCapturePhoto.title = dict.btnCaptureTitle;
             DOM.btnCapturePhoto.setAttribute("aria-label", dict.btnCaptureTitle);
@@ -1783,21 +1687,14 @@
             DOM.btnRetakePhoto.textContent = dict.btnRetakePhoto;
             DOM.btnPreviewBackMenu.textContent = dict.btnBackMenu;
 
-            // 8. Global Restart Button
             DOM.resetBtn.textContent = dict.btnRestart;
         }
 
-        /**
-         * ==========================================================================
-         * INISIALISASI AWAL & PRELOADING ASET
-         * ==========================================================================
-         */
         window.addEventListener("DOMContentLoaded", async () => {
             if (CONFIG.showDebugBadge) {
                 DOM.debugBadge.style.display = "block";
             }
 
-            // Cek preferensi bahasa tersimpan (default: 'id')
             let savedLang = "id";
             try {
                 const stored = localStorage.getItem("princess_java_lang");
@@ -1870,11 +1767,9 @@
         }
 
         function bindInteractiveEventListeners() {
-            // Language Switcher Buttons
             DOM.btnLangId.addEventListener("click", () => setLanguage("id"));
             DOM.btnLangEn.addEventListener("click", () => setLanguage("en"));
 
-            // Modal Penjelasan Aroma (Tahap 4)
             DOM.btnCloseNoteModal.addEventListener("click", closeNoteDetailModal);
             DOM.noteModalBackdrop.addEventListener("click", (e) => {
                 if (e.target === DOM.noteModalBackdrop) {
@@ -1882,7 +1777,6 @@
                 }
             });
 
-            // Stage 5 Menu Pilihan
             DOM.btnOpenPhotobooth.addEventListener("click", () => {
                 enterStage5_PhotoboothMode();
             });
@@ -1891,7 +1785,6 @@
                 enterStage5_VoucherMode();
             });
 
-            // Stage 5B: Voucher QR Actions
             DOM.btnQrBackMenu.addEventListener("click", () => {
                 enterStage5_ChoiceMenu();
             });
@@ -1900,7 +1793,6 @@
                 enterStage1();
             });
 
-            // Stage 5C: Photobooth Actions
             DOM.btnPbBackMenu.addEventListener("click", () => {
                 enterStage5_ChoiceMenu();
             });
@@ -1922,12 +1814,10 @@
                 enterStage5_ChoiceMenu();
             });
 
-            // Tombol Global Restart
             DOM.resetBtn.addEventListener("click", () => {
                 enterStage1();
             });
 
-            // Resize Handler untuk Canvas Rain Photobooth
             window.addEventListener("resize", () => {
                 if (STATE.currentStage === 5 && STATE.stage5SubMode === "photobooth") {
                     syncRainCanvasResolution();
@@ -2017,11 +1907,6 @@
             DOM.errorBanner.style.display = "block";
         }
 
-        /**
-         * ==========================================================================
-         * MODAL PENJELASAN AROMA NOTES (TAHAP 4)
-         * ==========================================================================
-         */
         function openNoteDetailModal(filename) {
             const info = CONFIG.notesDescriptions[filename];
             if (!info) return;
@@ -2041,11 +1926,6 @@
             DOM.noteModalBackdrop.classList.remove("is-open");
         }
 
-        /**
-         * ==========================================================================
-         * TAHAP 0 -> TAHAP 1: MULAI PENGALAMAN & IZIN KAMERA / AUDIO
-         * ==========================================================================
-         */
         DOM.btnStart.addEventListener("click", async () => {
             if (STATE.assetsLoadFailed) return;
 
@@ -2097,11 +1977,6 @@
             }
         });
 
-        /**
-         * ==========================================================================
-         * PEMBERSIHAN MEMORI & RESOURCE ANTAR-TAHAP
-         * ==========================================================================
-         */
         function cleanupPhotoboothResources() {
             if (STATE.rainAnimationFrameId) {
                 cancelAnimationFrame(STATE.rainAnimationFrameId);
@@ -2134,30 +2009,19 @@
             STATE.lastCapturedDataURL = null;
         }
 
-        /**
-         * ==========================================================================
-         * EFEK AUDIO SPRAY & BERCAK EMBUN DI BACKGROUND LAYAR QR CODE
-         * ==========================================================================
-         */
         function clearQrSprayStains() {
             if (DOM.qrSprayStainsLayer) {
                 DOM.qrSprayStainsLayer.innerHTML = "";
             }
         }
 
-        /**
-         * Membuat satu titik klaster bercak semprotan parfum di area background layar QR
-         * (selalu berada di z-index: 1 di belakang QR code, tidak menutupi QR)
-         */
         function spawnQrSprayStain() {
             if (STATE.currentStage !== 5 || STATE.stage5SubMode !== "voucher") return;
             if (!DOM.qrSprayStainsLayer) return;
 
-            // Tentukan titik pusat klaster semprotan secara acak di seluruh layar background
-            // Menghindari terlalu mepet pinggir agar embun terlihat natural
-            const centerX = 8 + Math.random() * 84; // 8% - 92%
-            const centerY = 12 + Math.random() * 76; // 12% - 88%
-            const clusterSize = 110 + Math.random() * 90; // 110px - 200px
+            const centerX = 8 + Math.random() * 84; 
+            const centerY = 12 + Math.random() * 76; 
+            const clusterSize = 110 + Math.random() * 90; 
             const rotation = Math.floor(Math.random() * 360);
 
             const cluster = document.createElement("div");
@@ -2167,7 +2031,6 @@
             cluster.style.width = `${clusterSize}px`;
             cluster.style.height = `${clusterSize}px`;
 
-            // Buat SVG organiknya: kabut halus + butiran-butiran embun mikro di satu titik semprotan
             const svgNS = "http://www.w3.org/2000/svg";
             const svg = document.createElementNS(svgNS, "svg");
             svg.setAttribute("viewBox", "0 0 200 200");
@@ -2176,7 +2039,6 @@
             svg.style.transform = `rotate(${rotation}deg)`;
             svg.style.overflow = "visible";
 
-            // Definisikan radial gradient lembut untuk kabut semprotan
             const defs = document.createElementNS(svgNS, "defs");
             const gradId = `mist-grad-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
             const radialGrad = document.createElementNS(svgNS, "radialGradient");
@@ -2206,7 +2068,6 @@
             defs.appendChild(radialGrad);
             svg.appendChild(defs);
 
-            // 1. Kabut dasar (base mist cloud) di titik pusat semprotan
             const mistCloud = document.createElementNS(svgNS, "circle");
             mistCloud.setAttribute("cx", "100");
             mistCloud.setAttribute("cy", "100");
@@ -2214,16 +2075,13 @@
             mistCloud.setAttribute("fill", `url(#${gradId})`);
             svg.appendChild(mistCloud);
 
-            // 2. Butiran titik-titik percikan semprotan (droplets) terkonsentrasi di sekitar titik pusat
             const dropletCount = 26 + Math.floor(Math.random() * 14);
             for (let i = 0; i < dropletCount; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                // Distribusi Gaussian-like agar lebih padat di titik tengah semprotan
                 const radiusDist = Math.pow(Math.random(), 0.72) * 82;
                 const dx = 100 + Math.cos(angle) * radiusDist;
                 const dy = 100 + Math.sin(angle) * radiusDist;
 
-                // Ukuran droplet bervariasi (lebih besar dekat pusat, halus di tepi)
                 const sizeFactor = 1 - (radiusDist / 95);
                 const r = (1.2 + Math.random() * 4.5) * (0.55 + sizeFactor * 0.75);
                 const opacity = (0.28 + Math.random() * 0.48) * (0.6 + sizeFactor * 0.4);
@@ -2242,13 +2100,10 @@
         }
 
         function playSingleSpraySoundAndStain() {
-            // Hanya berbunyi dan memunculkan bercak ketika di tampilan QR code saja
             if (STATE.currentStage !== 5 || STATE.stage5SubMode !== "voucher") return;
 
-            // 1. Munculkan bercak spray baru di background (bertambah terus setiap bunyi)
             spawnQrSprayStain();
 
-            // 2. Putar audio spray.mp3
             try {
                 DOM.sprayAudio.currentTime = 0;
                 DOM.sprayAudio.play().catch((err) => {
@@ -2261,17 +2116,15 @@
 
         function startQrSprayAudioLoop() {
             stopQrSprayAudioLoop();
-            // Semprotan pertama langsung berbunyi & memunculkan bercak saat layar QR muncul
             playSingleSpraySoundAndStain();
 
-            // Berbunyi berkala & terus menambah bercak selama di tampilan QR Code
             STATE.sprayLoopTimerId = setInterval(() => {
                 if (STATE.currentStage === 5 && STATE.stage5SubMode === "voucher") {
                     playSingleSpraySoundAndStain();
                 } else {
                     stopQrSprayAudioLoop();
                 }
-            }, 4500); // Interval 4,5 detik per semprotan
+            }, 3000); 
         }
 
         function stopQrSprayAudioLoop() {
@@ -2285,13 +2138,6 @@
             }
         }
 
-        /**
-         * ==========================================================================
-         * TRANSISI STATE MACHINE (TAHAP 1 HINGGA TAHAP 5)
-         * ==========================================================================
-         */
-
-        // TAHAP 1: Standby di depan Gerbang Tertutup (Menunggu Box Parfum)
         function enterStage1() {
             STATE.currentStage = 1;
             STATE.stage5SubMode = "menu";
@@ -2326,7 +2172,6 @@
             startDetectionLoop();
         }
 
-        // TAHAP 2: Box Terdeteksi -> Putar Gamelan Looping & Video Gerbang Terbuka
         function enterStage2_OpenGate() {
             if (STATE.currentStage !== 1) return;
             STATE.currentStage = 2;
@@ -2357,7 +2202,6 @@
             });
         }
 
-        // TAHAP 3: Gerbang Sudah Terbuka -> Live Webcam Aktif (Menunggu Kertas Notes)
         function enterStage3_ReadyForNotes() {
             STATE.currentStage = 3;
             STATE.stageEnteredAt = performance.now();
@@ -2366,7 +2210,6 @@
             updateFooterInstruction(t().instructions.stage2, true);
         }
 
-        // TAHAP 4: Kertas Notes Terdeteksi -> Munculkan 11 Elemen Floating Parfum Interaktif
         function enterStage4_ShowFloatingNotes() {
             if (STATE.currentStage !== 3) return;
             STATE.currentStage = 4;
@@ -2376,10 +2219,8 @@
 
             DOM.floatingContainer.classList.add("is-visible");
             updateFooterInstruction(t().instructions.stage3, true);
-            // Catatan: spray.mp3 tidak lagi diputar di Tahap 4 (hanya di layar QR Code)
         }
 
-        // TAHAP 5: Perfume Terdeteksi -> Hentikan AI & Buka Layar Pilihan Dua Section
         function enterStage5_ChoiceMenu() {
             if (STATE.currentStage !== 4 && STATE.currentStage !== 5) return;
             STATE.currentStage = 5;
@@ -2404,7 +2245,6 @@
             DOM.resetBtn.classList.add("is-visible");
         }
 
-        // TAHAP 5 — SUB-MODE 1: INTERACTIVE PHOTOBOOTH
         function enterStage5_PhotoboothMode() {
             if (STATE.currentStage !== 5) return;
             STATE.stage5SubMode = "photobooth";
@@ -2421,7 +2261,6 @@
             startNotesRainEngine();
         }
 
-        // TAHAP 5 — SUB-MODE 2: VOUCHER QR (HANYA DI SINI SPRAY.MP3 BERBUNYI & MEMUNCULKAN BERCAK)
         function enterStage5_VoucherMode() {
             if (STATE.currentStage !== 5) return;
             STATE.stage5SubMode = "voucher";
@@ -2432,7 +2271,6 @@
             DOM.resetBtn.classList.remove("is-visible");
             DOM.qrContainer.classList.add("is-visible");
 
-            // Mulai audio spray.mp3 & akumulasi bercak spray di background layar QR
             startQrSprayAudioLoop();
         }
 
@@ -2449,11 +2287,6 @@
             DOM.instructionCapsule.classList.remove("is-hidden");
         }
 
-        /**
-         * ==========================================================================
-         * ENGINE HUJAN ELEMEN NOTES (PHOTOBOOTH) & COMPOSITE CAPTURE
-         * ==========================================================================
-         */
         function syncRainCanvasResolution() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             DOM.rainCanvas.width = Math.floor(window.innerWidth * dpr);
@@ -2580,7 +2413,6 @@
             const ctx = tempCanvas.getContext("2d");
             ctx.scale(dpr, dpr);
 
-            // 1. Frame Webcam
             const vw = DOM.webcamVideo.videoWidth || viewW;
             const vh = DOM.webcamVideo.videoHeight || viewH;
             const screenRatio = viewW / viewH;
@@ -2601,7 +2433,6 @@
             ctx.drawImage(DOM.webcamVideo, sx, sy, sWidth, sHeight, 0, 0, viewW, viewH);
             ctx.restore();
 
-            // 2. Falling Notes
             for (let i = 0; i < STATE.rainParticles.length; i++) {
                 const p = STATE.rainParticles[i];
                 const img = STATE.preloadedNoteImages[p.filename];
@@ -2620,7 +2451,6 @@
                 }
             }
 
-            // 3. Header Banner
             const headerImg = STATE.headerImageObj || DOM.headerImg;
             if (headerImg && headerImg.complete && headerImg.naturalWidth > 0) {
                 const headerRect = DOM.headerImg.getBoundingClientRect();
@@ -2666,11 +2496,6 @@
             document.body.removeChild(link);
         }
 
-        /**
-         * ==========================================================================
-         * LOOP PREDIKSI COMPUTER VISION & LOGIKA ANTI-FLICKER / ANTI-FALSE-POSITIVE
-         * ==========================================================================
-         */
         function startDetectionLoop() {
             if (STATE.animationFrameId) {
                 cancelAnimationFrame(STATE.animationFrameId);
