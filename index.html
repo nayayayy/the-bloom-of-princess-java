@@ -52,7 +52,59 @@
            Layer 3 (z-index: 20) : Closed Gate Still, Opened Gate Video, Stage 5 Menu & QR Screen
            Layer 4 (z-index: 30) : Header Banner, Dynamic Instruction Footer, Note Modal, Photobooth UI
            Layer 5 (z-index: 40) : Start Experience Overlay
+           Layer 6 (z-index: 45) : Global Bilingual Switcher Pill (Top-Right Floating)
            ========================================================================== */
+
+        /* --- LANGUAGE SWITCHER PILL (z-index: 45) --- */
+        #lang-switcher-container {
+            position: fixed;
+            top: clamp(14px, 2.2vh, 24px);
+            right: clamp(14px, 2.2vw, 24px);
+            z-index: 45;
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(202, 136, 135, 0.65);
+            border-radius: 9999px;
+            padding: 4px;
+            box-shadow: 0 8px 24px rgba(82, 41, 40, 0.18);
+            pointer-events: auto;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        #lang-switcher-container:hover {
+            box-shadow: 0 10px 28px rgba(82, 41, 40, 0.26);
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: var(--brand-text-muted);
+            font-family: var(--font-main);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            padding: 6px 13px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lang-btn:hover:not(.is-active) {
+            color: var(--brand-primary-dark);
+            background: rgba(202, 136, 135, 0.12);
+        }
+
+        .lang-btn.is-active {
+            background-color: var(--brand-primary);
+            color: var(--white);
+            box-shadow: 0 3px 10px rgba(202, 136, 135, 0.45);
+        }
 
         /* --- LAYER 1: LIVE WEBCAM FEED (z-index: 1) --- */
         #layer-webcam {
@@ -170,7 +222,6 @@
             pointer-events: none;
         }
 
-        /* Gambar Statis Gerbang Tertutup */
         #gate-closed-img {
             position: absolute;
             inset: 0;
@@ -190,7 +241,6 @@
             visibility: hidden;
         }
 
-        /* Video Transisi Gerbang Terbuka */
         #gate-opened-video {
             position: absolute;
             inset: 0;
@@ -967,6 +1017,15 @@
            4. RESPONSIVE ADJUSTMENTS
            ========================================================================== */
         @media (max-width: 768px) {
+            #lang-switcher-container {
+                top: 10px;
+                right: 10px;
+                padding: 3px;
+            }
+            .lang-btn {
+                font-size: 0.72rem;
+                padding: 5px 10px;
+            }
             #header-banner-img {
                 max-height: 9vh;
             }
@@ -1001,6 +1060,14 @@
 <body>
 
     <!-- ======================================================================
+         GLOBAL LANGUAGE SWITCHER PILL (z-index: 45 - TOP RIGHT FLOATING)
+         ====================================================================== -->
+    <div id="lang-switcher-container" role="group" aria-label="Pilihan Bahasa / Language Switcher">
+        <button id="btn-lang-id" type="button" class="lang-btn is-active" data-lang="id" aria-pressed="true">ID</button>
+        <button id="btn-lang-en" type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+
+    <!-- ======================================================================
          LAYER 1 (z-index: 1): LIVE WEBCAM FEED
          ====================================================================== -->
     <div id="layer-webcam">
@@ -1023,8 +1090,8 @@
         <!-- TAHAP 5A: LAYAR MENU PILIHAN DUA SECTION -->
         <section id="stage5-choice-screen" aria-label="Menu Pilihan Pengalaman">
             <div class="choice-header">
-                <div class="choice-eyebrow">The Essence Revealed</div>
-                <h2 class="choice-title">Lanjutkan Perjalanan Princess Java Anda</h2>
+                <div id="choice-eyebrow" class="choice-eyebrow">SANG PUTRI TELAH TERJELMA</div>
+                <h2 id="choice-title" class="choice-title">Selamat Datang, Princess of Java!</h2>
             </div>
 
             <div class="choice-grid">
@@ -1036,12 +1103,12 @@
                             <circle cx="12" cy="13" r="4"></circle>
                         </svg>
                     </div>
-                    <h3 class="choice-card-title">Royal Javanese Photobooth</h3>
-                    <p class="choice-card-desc">
-                        Abadikan momenmu bersama hujan kelopak &amp; esensi aroma Princess Java.
+                    <h3 id="pb-card-title" class="choice-card-title">POTRET SANG PUTRI</h3>
+                    <p id="pb-card-desc" class="choice-card-desc">
+                        Biarkan keindahanmu terlukis dalam sebuah potret. Abadikan jelmaan dirimu sebagai Sang Princess of Java, bersama semerbak harum dan keanggunan yang kini menjadi bagian dari kisahmu.
                     </p>
                     <button id="btn-open-photobooth" type="button" class="btn-brand-primary">
-                        Buka Photobooth
+                        Abadikan Pesonamu
                     </button>
                 </article>
 
@@ -1055,12 +1122,12 @@
                             <rect x="3" y="14" width="7" height="7"></rect>
                         </svg>
                     </div>
-                    <h3 class="choice-card-title">Claim Your Voucher</h3>
-                    <p class="choice-card-desc">
-                        Scan QR Code untuk mendapatkan penawaran spesial Project 1945.
+                    <h3 id="voucher-card-title" class="choice-card-title">PERSEMBAHAN KERAJAAN</h3>
+                    <p id="voucher-card-desc" class="choice-card-desc">
+                        Sebagai tanda berakhirnya perjalananmu, terimalah persembahan istimewa dari Project 1945. Pindai QR Code untuk memperoleh voucher khusus sebagai buah tangan dari istana.
                     </p>
                     <button id="btn-open-voucher" type="button" class="btn-brand-primary">
-                        Lihat Voucher QR
+                        Terima Persembahan
                     </button>
                 </article>
             </div>
@@ -1091,7 +1158,7 @@
         </header>
 
         <footer id="instruction-capsule" class="is-hidden" role="status" aria-live="polite">
-            <span id="instruction-text">Show the box</span>
+            <span id="instruction-text">Tunjukkan Kotaknya</span>
             <div id="detection-progress-wrap">
                 <div id="detection-progress-bar"></div>
             </div>
@@ -1165,13 +1232,13 @@
         <div class="start-card">
             <div class="brand-subtitle">Project 1945</div>
             <h1 class="brand-title">The Bloom of Princess Java</h1>
-            <p class="brand-desc">
-                Izinkan akses kamera dan audio untuk memulai perjalanan interaktif wewangian Nusantara.
+            <p id="start-brand-desc" class="brand-desc">
+                Tolong nyalakan izin akses kamera &amp; audio untuk memulai pengalaman situs web interaktif The Bloom of Princess Java.
             </p>
             <button id="btn-start-experience" type="button" disabled>
                 Memuat Aset...
             </button>
-            <div id="loading-status">Menyiapkan model AI & aset visual...</div>
+            <div id="loading-status">Menyiapkan model AI &amp; aset visual...</div>
             <div id="error-banner"></div>
         </div>
     </section>
@@ -1182,22 +1249,100 @@
     <script>
         /**
          * ==========================================================================
+         * KAMUS TERJEMAHAN DWIBAHASA (INDONESIA & ENGLISH)
+         * ==========================================================================
+         */
+        const TRANSLATIONS = {
+            id: {
+                startDesc: "Tolong nyalakan izin akses kamera & audio untuk memulai pengalaman situs web interaktif The Bloom of Princess Java.",
+                btnLoading: "Memuat Aset...",
+                btnStartReady: "Mulai!",
+                btnActivatingCam: "Mengaktifkan Kamera...",
+                btnRetry: "Coba Lagi",
+                btnStartFallback: "Mulai Pengalaman",
+                loadingInit: "Menyiapkan model AI & aset visual...",
+                loadingModel: "Memuat model Teachable Machine...",
+                loadingAssets: "Memuat aset visual & audio...",
+                loadingDone: "Siap dimulai!",
+                errAssetMissing: (file) => `File "${file}" tidak ditemukan. Pastikan nama file dan huruf besar/kecilnya sama persis di folder root.`,
+                errModelLoad: "Gagal memuat model AI. Pastikan koneksi internet aktif dan URL model Teachable Machine valid.",
+                errCameraDenied: "Akses kamera ditolak atau tidak tersedia. Mohon izinkan penggunaan kamera pada pengaturan browser Anda.",
+                instructions: {
+                    stage1: "Tunjukkan Kotaknya",
+                    stage2: "Tunjukkan Kartu Notes",
+                    stage3: "Tunjukkan Parfumnya"
+                },
+                ariaExploreNote: (name) => `Pelajari aroma ${name}`,
+                ariaCloseNote: "Tutup deskripsi aroma",
+                choiceEyebrow: "SANG PUTRI TELAH TERJELMA",
+                choiceTitle: "Selamat Datang, Princess of Java!",
+                pbCardTitle: "POTRET SANG PUTRI",
+                pbCardDesc: "Biarkan keindahanmu terlukis dalam sebuah potret. Abadikan jelmaan dirimu sebagai Sang Princess of Java, bersama semerbak harum dan keanggunan yang kini menjadi bagian dari kisahmu.",
+                btnOpenPb: "Abadikan Pesonamu",
+                voucherCardTitle: "PERSEMBAHAN KERAJAAN",
+                voucherCardDesc: "Sebagai tanda berakhirnya perjalananmu, terimalah persembahan istimewa dari Project 1945. Pindai QR Code untuk memperoleh voucher khusus sebagai buah tangan dari istana.",
+                btnOpenVoucher: "Terima Persembahan",
+                btnBackMenu: "← Kembali ke Menu Pilihan",
+                btnPbBackMenu: "← Menu Pilihan",
+                btnCaptureTitle: "Ambil Foto",
+                btnDownloadPhoto: "⬇ Unduh Foto",
+                btnRetakePhoto: "↻ Foto Ulang",
+                btnRestart: "↺ Ulangi",
+                defaultNoteCategory: "Aroma Parfum",
+                defaultNoteDesc: "Esensi wangi khas Princess Java."
+            },
+            en: {
+                startDesc: "Please enable camera & audio permissions to begin The Bloom of Princess Java interactive web experience.",
+                btnLoading: "Loading Assets...",
+                btnStartReady: "Start!",
+                btnActivatingCam: "Activating Camera...",
+                btnRetry: "Try Again",
+                btnStartFallback: "Start Experience",
+                loadingInit: "Preparing AI model & visual assets...",
+                loadingModel: "Loading Teachable Machine model...",
+                loadingAssets: "Loading visual & audio assets...",
+                loadingDone: "Ready to begin!",
+                errAssetMissing: (file) => `File "${file}" was not found. Please ensure the exact filename and casing exist in the root folder.`,
+                errModelLoad: "Failed to load the AI model. Please check your internet connection and Teachable Machine model URL.",
+                errCameraDenied: "Camera access denied or unavailable. Please allow camera permissions in your browser settings.",
+                instructions: {
+                    stage1: "Show the Box",
+                    stage2: "Show the Notes",
+                    stage3: "Show the Perfume"
+                },
+                ariaExploreNote: (name) => `Explore ${name} fragrance note`,
+                ariaCloseNote: "Close fragrance description",
+                choiceEyebrow: "The Princess is Revealed",
+                choiceTitle: "Welcome, Princess of Java!",
+                pbCardTitle: "THE ROYAL POTRAIT",
+                pbCardDesc: "Capture your moment amidst falling petals & the aromatic essence of Princess Java.",
+                btnOpenPb: "Open Photobooth",
+                voucherCardTitle: "THE ROYAL GIFT",
+                voucherCardDesc: "A special offering awaits you, dear Princess. Scan the QR Code to claim your exclusive Project 1945 voucher, a royal keepsake to commemorate your journey.",
+                btnOpenVoucher: "Claim the Gift",
+                btnBackMenu: "← Back to Selection Menu",
+                btnPbBackMenu: "← Selection Menu",
+                btnCaptureTitle: "Take Photo",
+                btnDownloadPhoto: "⬇ Download Photo",
+                btnRetakePhoto: "↻ Retake Photo",
+                btnRestart: "↺ Restart",
+                defaultNoteCategory: "Perfume Note",
+                defaultNoteDesc: "Signature aromatic essence of Princess Java."
+            }
+        };
+
+        /**
+         * ==========================================================================
          * KONFIGURASI UTAMA (MUDAH DISESUAIKAN)
          * ==========================================================================
          */
         const CONFIG = {
-            // URL Model Google Teachable Machine
             teachableMachineURL: "https://teachablemachine.withgoogle.com/models/zMvGeBPiW/",
-
-            // Mirror input AI agar 100% cocok dengan kamera Teachable Machine saat training
             mirrorAIInput: true,
-
-            // Tampilkan indikator pembacaan AI di pojok kiri bawah (ubah ke true untuk kalibrasi, false saat pameran)
             showDebugBadge: false,
 
-            // Pengaturan Deteksi & Anti-False-Positive per Tahap
             detection: {
-                predictionIntervalMs: 100, // 10 FPS
+                predictionIntervalMs: 100,
                 stage1_box: {
                     confidenceThreshold: 0.88,
                     marginOverSecond: 0.20,
@@ -1206,13 +1351,12 @@
                     requireSceneChange: false
                 },
                 stage3_notes: {
-                    // ULTRA-KETAT: Mencegah false positive dari wajah / tangan kosong / tembok
-                    confidenceThreshold: 0.975, // Wajib akurasi >= 97.5%
-                    marginOverSecond: 0.95,    // Skor kelas lain harus di bawah 2.5%
-                    stabilityDurationMs: 2200, // Wajib stabil 2.2 detik penuh tanpa putus
-                    graceFramesAllowed: 0,     // 0 toleransi: sekali turun, timer langsung reset
-                    requireSceneChange: true,  // Wajib ada objek baru yang diangkat ke depan kamera
-                    minSceneDiff: 14           // Ambang perubahan piksel dari kondisi awal stage 3
+                    confidenceThreshold: 0.975,
+                    marginOverSecond: 0.95,
+                    stabilityDurationMs: 2200,
+                    graceFramesAllowed: 0,
+                    requireSceneChange: true,
+                    minSceneDiff: 14
                 },
                 stage4_perfume: {
                     confidenceThreshold: 0.93,
@@ -1223,14 +1367,12 @@
                 }
             },
 
-            // Nama Kelas pada Model Teachable Machine (Case-Insensitive / Partial Match)
             classes: {
                 box: ["box", "kotak", "packaging"],
                 notes: ["notes", "note", "kertas", "paper", "card"],
                 perfume: ["perfume", "parfum", "bottle", "botol", "box"]
             },
 
-            // Daftar File Aset di Folder Root
             assets: {
                 header: "header.png",
                 gateClosed: "closed.webp",
@@ -1252,72 +1394,99 @@
                 ]
             },
 
-            // Deskripsi Lengkap 11 Elemen Aroma (Tahap 4)
+            // Deskripsi Dwibahasa Lengkap 11 Elemen Aroma (Tahap 4)
             notesDescriptions: {
                 "amber.png": {
                     name: "Amber",
                     category: "Base Note",
-                    description: "Hangat, resinous, dan sensual dengan sentuhan manis keemasan yang memberi kesan mewah serta tahan lama."
+                    description: {
+                        id: "Hangat, resinous, dan sensual dengan sentuhan manis keemasan yang memberi kesan mewah serta tahan lama.",
+                        en: "Warm, resinous, and sensual with a golden sweet touch that evokes long-lasting luxury."
+                    }
                 },
                 "blossom.png": {
                     name: "Blossom",
                     category: "Top Note",
-                    description: "Lembut, ringan, dan segar seperti kelopak bunga yang baru mekar di pagi hari."
+                    description: {
+                        id: "Lembut, ringan, dan segar seperti kelopak bunga yang baru mekar di pagi hari.",
+                        en: "Soft, airy, and fresh like delicate flower petals blooming at dawn."
+                    }
                 },
                 "jasmine.png": {
                     name: "Jasmine",
                     category: "Middle Note",
-                    description: "Floral putih yang anggun, eksotis, dan feminin dengan nuansa harum melati keraton yang memikat."
+                    description: {
+                        id: "Floral putih yang anggun, eksotis, dan feminin dengan nuansa harum melati keraton yang memikat.",
+                        en: "Graceful, exotic, and feminine white floral carrying the enchanting scent of royal Javanese jasmine."
+                    }
                 },
                 "musk.png": {
                     name: "Musk",
                     category: "Base Note",
-                    description: "Lembut, creamy, dan menenangkan seperti aroma kulit hangat yang bersih dan intim."
+                    description: {
+                        id: "Lembut, creamy, dan menenangkan seperti aroma kulit hangat yang bersih dan intim.",
+                        en: "Velvety, creamy, and comforting like the clean, intimate warmth of skin."
+                    }
                 },
                 "neroli.png": {
                     name: "Neroli",
                     category: "Top Note",
-                    description: "Segar, sedikit citrusy, dan floral pahit-manis dari bunga jeruk yang membangkitkan energi elegan."
+                    description: {
+                        id: "Segar, sedikit citrusy, dan floral pahit-manis dari bunga jeruk yang membangkitkan energi elegan.",
+                        en: "Crisp, subtly citrusy, and bittersweet orange blossom floral that awakens an elegant radiance."
+                    }
                 },
                 "orange.png": {
                     name: "Orange",
                     category: "Top Note",
-                    description: "Cerah, juicy, dan menyegarkan dengan karakter jeruk manis yang ceria."
+                    description: {
+                        id: "Cerah, juicy, dan menyegarkan dengan karakter jeruk manis yang ceria.",
+                        en: "Bright, juicy, and uplifting with a cheerful sweet citrus character."
+                    }
                 },
                 "peach.png": {
                     name: "Peach",
                     category: "Top Note",
-                    description: "Manis lembut, velvety, dan fruity yang memberi kesan hangat, ceria, dan menggoda."
+                    description: {
+                        id: "Manis lembut, velvety, dan fruity yang memberi kesan hangat, ceria, dan menggoda.",
+                        en: "Softly sweet, velvety, and fruity, imparting a warm, vibrant, and alluring charm."
+                    }
                 },
                 "pear.png": {
                     name: "Pear",
                     category: "Top Note",
-                    description: "Segar, renyah, dan manis ringan berair yang memberikan kesan bersih dan modern."
+                    description: {
+                        id: "Segar, renyah, dan manis ringan berair yang memberikan kesan bersih dan modern.",
+                        en: "Crisp, succulent, and lightly sweet with a clean, modern freshness."
+                    }
                 },
                 "sandalwood.png": {
                     name: "Sandalwood",
                     category: "Base Note",
-                    description: "Kayu cendana yang creamy, hangat, dan menenangkan dengan karakter klasik Nusantara."
+                    description: {
+                        id: "Kayu cendana yang creamy, hangat, dan menenangkan dengan karakter klasik Nusantara.",
+                        en: "Creamy, warm, and grounding sandalwood steeped in classic Indonesian heritage."
+                    }
                 },
                 "tuberose.png": {
                     name: "Tuberose",
                     category: "Middle Note",
-                    description: "Floral sedap malam yang kaya, creamy, dan memabukkan dengan aura anggun nan memikat."
+                    description: {
+                        id: "Floral sedap malam yang kaya, creamy, dan memabukkan dengan aura anggun nan memikat.",
+                        en: "Rich, creamy, and intoxicating night-blooming tuberose with a majestic, captivating aura."
+                    }
                 },
                 "vanilla.png": {
                     name: "Vanilla",
                     category: "Base Note",
-                    description: "Manis lembut, hangat, dan comforting yang membalut seluruh komposisi aroma menjadi harmonis."
+                    description: {
+                        id: "Manis lembut, hangat, dan comforting yang membalut seluruh komposisi aroma menjadi harmonis.",
+                        en: "Softly sweet, warm, and comforting, enveloping the entire fragrance composition in harmony."
+                    }
                 }
             },
 
-            videoBlendMode: "normal",
-
-            instructions: {
-                stage1: "Show the box",
-                stage2: "Show the notes",
-                stage3: "Show the perfume"
-            }
+            videoBlendMode: "normal"
         };
 
         /**
@@ -1345,6 +1514,13 @@
          * ==========================================================================
          */
         const STATE = {
+            lang: "id", // 'id' | 'en'
+            assetsReady: false,
+            assetsLoadFailed: false,
+            lastErrorKey: null,
+            lastErrorParam: null,
+            activeModalNoteFile: null,
+
             currentStage: 0,
             stage5SubMode: "menu", // 'menu' | 'photobooth' | 'voucher'
             model: null,
@@ -1362,11 +1538,9 @@
             aiCanvas: document.createElement("canvas"),
             aiCtx: null,
 
-            // Cache ImageBitmap / HTMLImageElement untuk rendering Canvas Photobooth berkecepatan tinggi
             preloadedNoteImages: {},
             headerImageObj: null,
 
-            // State Photobooth Rain Particles & Countdown
             rainAnimationFrameId: null,
             rainLastFrameTime: 0,
             rainParticles: [],
@@ -1380,7 +1554,11 @@
         STATE.aiCtx = STATE.aiCanvas.getContext("2d", { willReadFrequently: true });
 
         const DOM = {
+            btnLangId: document.getElementById("btn-lang-id"),
+            btnLangEn: document.getElementById("btn-lang-en"),
+
             startOverlay: document.getElementById("start-overlay"),
+            startBrandDesc: document.getElementById("start-brand-desc"),
             btnStart: document.getElementById("btn-start-experience"),
             loadingStatus: document.getElementById("loading-status"),
             errorBanner: document.getElementById("error-banner"),
@@ -1395,7 +1573,13 @@
 
             // Stage 5 Views
             stage5ChoiceScreen: document.getElementById("stage5-choice-screen"),
+            choiceEyebrow: document.getElementById("choice-eyebrow"),
+            choiceTitle: document.getElementById("choice-title"),
+            pbCardTitle: document.getElementById("pb-card-title"),
+            pbCardDesc: document.getElementById("pb-card-desc"),
             btnOpenPhotobooth: document.getElementById("btn-open-photobooth"),
+            voucherCardTitle: document.getElementById("voucher-card-title"),
+            voucherCardDesc: document.getElementById("voucher-card-desc"),
             btnOpenVoucher: document.getElementById("btn-open-voucher"),
 
             qrContainer: document.getElementById("qr-screen-container"),
@@ -1437,6 +1621,107 @@
 
         /**
          * ==========================================================================
+         * PENGELOLAAN BAHASA (BILINGUAL ENGINE ID / EN)
+         * ==========================================================================
+         */
+        function t() {
+            return TRANSLATIONS[STATE.lang] || TRANSLATIONS.id;
+        }
+
+        function setLanguage(lang) {
+            if (lang !== "id" && lang !== "en") return;
+            STATE.lang = lang;
+            document.documentElement.lang = lang;
+
+            try {
+                localStorage.setItem("princess_java_lang", lang);
+            } catch (_) {}
+
+            // Update status tombol switcher
+            DOM.btnLangId.classList.toggle("is-active", lang === "id");
+            DOM.btnLangId.setAttribute("aria-pressed", String(lang === "id"));
+            DOM.btnLangEn.classList.toggle("is-active", lang === "en");
+            DOM.btnLangEn.setAttribute("aria-pressed", String(lang === "en"));
+
+            applyTranslationsToUI();
+        }
+
+        function applyTranslationsToUI() {
+            const dict = t();
+
+            // 1. Layar Start Overlay
+            DOM.startBrandDesc.textContent = dict.startDesc;
+            if (STATE.assetsLoadFailed) {
+                DOM.btnStart.textContent = dict.btnRetry;
+            } else if (STATE.assetsReady) {
+                DOM.btnStart.textContent = dict.btnStartReady;
+                DOM.loadingStatus.textContent = dict.loadingDone;
+            } else {
+                DOM.btnStart.textContent = dict.btnLoading;
+                DOM.loadingStatus.textContent = dict.loadingInit;
+            }
+
+            // Re-render pesan error aktif jika ada
+            if (STATE.lastErrorKey && DOM.errorBanner.style.display === "block") {
+                const errFnOrStr = dict[STATE.lastErrorKey];
+                DOM.errorBanner.textContent = typeof errFnOrStr === "function"
+                    ? errFnOrStr(STATE.lastErrorParam)
+                    : errFnOrStr;
+            }
+
+            // 2. Instruksi Kapsul Bawah sesuai tahap aktif
+            if (STATE.currentStage === 1) {
+                DOM.instructionText.textContent = dict.instructions.stage1;
+            } else if (STATE.currentStage === 3) {
+                DOM.instructionText.textContent = dict.instructions.stage2;
+            } else if (STATE.currentStage === 4) {
+                DOM.instructionText.textContent = dict.instructions.stage3;
+            }
+
+            // 3. Aria-label 11 elemen floating notes
+            const floatingItems = DOM.floatingContainer.querySelectorAll(".floating-item");
+            floatingItems.forEach((item) => {
+                const noteName = item.dataset.noteName || "";
+                item.setAttribute("aria-label", dict.ariaExploreNote(noteName));
+            });
+
+            // 4. Modal Detail Aroma (jika sedang terbuka)
+            DOM.btnCloseNoteModal.setAttribute("aria-label", dict.ariaCloseNote);
+            if (STATE.activeModalNoteFile && DOM.noteModalBackdrop.classList.contains("is-open")) {
+                const info = CONFIG.notesDescriptions[STATE.activeModalNoteFile];
+                if (info) {
+                    DOM.noteModalDesc.textContent = info.description[STATE.lang] || info.description.id;
+                }
+            }
+
+            // 5. Stage 5: Menu Pilihan Dua Section
+            DOM.choiceEyebrow.textContent = dict.choiceEyebrow;
+            DOM.choiceTitle.textContent = dict.choiceTitle;
+            DOM.pbCardTitle.textContent = dict.pbCardTitle;
+            DOM.pbCardDesc.textContent = dict.pbCardDesc;
+            DOM.btnOpenPhotobooth.textContent = dict.btnOpenPb;
+            DOM.voucherCardTitle.textContent = dict.voucherCardTitle;
+            DOM.voucherCardDesc.textContent = dict.voucherCardDesc;
+            DOM.btnOpenVoucher.textContent = dict.btnOpenVoucher;
+
+            // 6. Stage 5B: Layar QR Voucher
+            DOM.btnQrBackMenu.textContent = dict.btnBackMenu;
+            DOM.btnQrRestart.textContent = dict.btnRestart;
+
+            // 7. Stage 5C: Photobooth UI & Preview Modal
+            DOM.btnPbBackMenu.textContent = dict.btnPbBackMenu;
+            DOM.btnCapturePhoto.title = dict.btnCaptureTitle;
+            DOM.btnCapturePhoto.setAttribute("aria-label", dict.btnCaptureTitle);
+            DOM.btnDownloadPhoto.textContent = dict.btnDownloadPhoto;
+            DOM.btnRetakePhoto.textContent = dict.btnRetakePhoto;
+            DOM.btnPreviewBackMenu.textContent = dict.btnBackMenu;
+
+            // 8. Global Restart Button
+            DOM.resetBtn.textContent = dict.btnRestart;
+        }
+
+        /**
+         * ==========================================================================
          * INISIALISASI AWAL & PRELOADING ASET
          * ==========================================================================
          */
@@ -1444,9 +1729,18 @@
             if (CONFIG.showDebugBadge) {
                 DOM.debugBadge.style.display = "block";
             }
+
+            // Cek preferensi bahasa tersimpan (default: 'id')
+            let savedLang = "id";
+            try {
+                const stored = localStorage.getItem("princess_java_lang");
+                if (stored === "en" || stored === "id") savedLang = stored;
+            } catch (_) {}
+
             applyConfiguredAssetSources();
             buildFloatingNotesDOM();
             bindInteractiveEventListeners();
+            setLanguage(savedLang);
             await preloadResources();
         });
 
@@ -1465,16 +1759,17 @@
                 const layout = FLOATING_LAYOUTS[index % FLOATING_LAYOUTS.length];
                 const noteInfo = CONFIG.notesDescriptions[filename] || {
                     name: filename.replace(".png", ""),
-                    category: "Perfume Note",
-                    description: "Esensi wangi khas Princess Java."
+                    category: t().defaultNoteCategory,
+                    description: { id: t().defaultNoteDesc, en: t().defaultNoteDesc }
                 };
 
                 const wrapper = document.createElement("div");
                 wrapper.className = "floating-item";
                 wrapper.style.transitionDelay = `${index * 65}ms`;
+                wrapper.dataset.noteName = noteInfo.name;
                 wrapper.setAttribute("role", "button");
                 wrapper.setAttribute("tabindex", "0");
-                wrapper.setAttribute("aria-label", `Pelajari aroma ${noteInfo.name}`);
+                wrapper.setAttribute("aria-label", t().ariaExploreNote(noteInfo.name));
 
                 if (layout.top) wrapper.style.top = layout.top;
                 if (layout.bottom) wrapper.style.bottom = layout.bottom;
@@ -1487,7 +1782,6 @@
                 img.className = "floating-inner";
                 img.style.animation = `${layout.anim} ${layout.dur} ease-in-out ${layout.delay} infinite`;
 
-                // Event klik / tap pada elemen note di Tahap 4 (tidak mengganggu loop kamera)
                 wrapper.addEventListener("click", (e) => {
                     e.stopPropagation();
                     if (STATE.currentStage === 4) {
@@ -1508,6 +1802,10 @@
         }
 
         function bindInteractiveEventListeners() {
+            // Language Switcher Buttons
+            DOM.btnLangId.addEventListener("click", () => setLanguage("id"));
+            DOM.btnLangEn.addEventListener("click", () => setLanguage("en"));
+
             // Modal Penjelasan Aroma (Tahap 4)
             DOM.btnCloseNoteModal.addEventListener("click", closeNoteDetailModal);
             DOM.noteModalBackdrop.addEventListener("click", (e) => {
@@ -1588,7 +1886,7 @@
 
         async function preloadResources() {
             try {
-                DOM.loadingStatus.textContent = "Memuat model Teachable Machine...";
+                DOM.loadingStatus.textContent = t().loadingModel;
                 const modelURL = CONFIG.teachableMachineURL + "model.json";
                 const metadataURL = CONFIG.teachableMachineURL + "metadata.json";
 
@@ -1597,7 +1895,7 @@
                 STATE.classNames = STATE.model.getClassLabels();
                 console.info("Teachable Machine Classes Loaded:", STATE.classNames);
 
-                DOM.loadingStatus.textContent = "Memuat aset visual & audio...";
+                DOM.loadingStatus.textContent = t().loadingAssets;
                 const imageList = [
                     CONFIG.assets.header,
                     CONFIG.assets.gateClosed,
@@ -1607,7 +1905,6 @@
 
                 const results = await Promise.all(imageList.map(preloadImage));
 
-                // Simpan referensi HTMLImageElement untuk kebutuhan rendering Canvas Photobooth
                 results.forEach((res) => {
                     if (!res.ok || !res.img) return;
                     if (res.src === CONFIG.assets.header) {
@@ -1619,7 +1916,7 @@
 
                 const closedResult = results.find(r => r.src === CONFIG.assets.gateClosed);
                 if (closedResult && !closedResult.ok) {
-                    showError(`File "${CONFIG.assets.gateClosed}" tidak ditemukan. Pastikan nama file dan huruf besar/kecilnya sama persis di folder root.`);
+                    showError("errAssetMissing", CONFIG.assets.gateClosed);
                 }
 
                 if (DOM.gateClosedImg.decode) {
@@ -1629,20 +1926,25 @@
                 DOM.gateOpenedVideo.load();
                 DOM.gamelanAudio.load();
 
-                DOM.loadingStatus.textContent = "Siap dimulai!";
-                DOM.btnStart.textContent = "Start Experience";
+                STATE.assetsReady = true;
+                DOM.loadingStatus.textContent = t().loadingDone;
+                DOM.btnStart.textContent = t().btnStartReady;
                 DOM.btnStart.disabled = false;
             } catch (error) {
                 console.error("Gagal memuat model/aset:", error);
-                showError("Gagal memuat model AI. Pastikan koneksi internet aktif dan URL model Teachable Machine valid.");
-                DOM.btnStart.textContent = "Coba Lagi";
+                STATE.assetsLoadFailed = true;
+                showError("errModelLoad");
+                DOM.btnStart.textContent = t().btnRetry;
                 DOM.btnStart.disabled = false;
                 DOM.btnStart.onclick = () => window.location.reload();
             }
         }
 
-        function showError(message) {
-            DOM.errorBanner.textContent = message;
+        function showError(errorKey, param = null) {
+            STATE.lastErrorKey = errorKey;
+            STATE.lastErrorParam = param;
+            const entry = t()[errorKey];
+            DOM.errorBanner.textContent = typeof entry === "function" ? entry(param) : entry;
             DOM.errorBanner.style.display = "block";
         }
 
@@ -1655,16 +1957,18 @@
             const info = CONFIG.notesDescriptions[filename];
             if (!info) return;
 
+            STATE.activeModalNoteFile = filename;
             DOM.noteModalImg.src = filename;
             DOM.noteModalImg.alt = info.name;
             DOM.noteModalCategory.textContent = info.category;
             DOM.noteModalTitle.textContent = info.name;
-            DOM.noteModalDesc.textContent = info.description;
+            DOM.noteModalDesc.textContent = info.description[STATE.lang] || info.description.id;
 
             DOM.noteModalBackdrop.classList.add("is-open");
         }
 
         function closeNoteDetailModal() {
+            STATE.activeModalNoteFile = null;
             DOM.noteModalBackdrop.classList.remove("is-open");
         }
 
@@ -1674,9 +1978,12 @@
          * ==========================================================================
          */
         DOM.btnStart.addEventListener("click", async () => {
+            if (STATE.assetsLoadFailed) return;
+
             DOM.btnStart.disabled = true;
-            DOM.btnStart.textContent = "Mengaktifkan Kamera...";
+            DOM.btnStart.textContent = t().btnActivatingCam;
             DOM.errorBanner.style.display = "none";
+            STATE.lastErrorKey = null;
 
             try {
                 DOM.gamelanAudio.volume = 0.85;
@@ -1711,8 +2018,8 @@
             } catch (err) {
                 console.error("Error akses kamera:", err);
                 DOM.btnStart.disabled = false;
-                DOM.btnStart.textContent = "Start Experience";
-                showError("Akses kamera ditolak atau tidak tersedia. Mohon izinkan penggunaan kamera pada pengaturan browser Anda.");
+                DOM.btnStart.textContent = t().btnStartFallback;
+                showError("errCameraDenied");
             }
         });
 
@@ -1722,14 +2029,12 @@
          * ==========================================================================
          */
         function cleanupPhotoboothResources() {
-            // Hentikan loop animasi hujan partikel
             if (STATE.rainAnimationFrameId) {
                 cancelAnimationFrame(STATE.rainAnimationFrameId);
                 STATE.rainAnimationFrameId = null;
             }
             STATE.rainParticles = [];
 
-            // Bersihkan timer hitung mundur jika sedang berjalan
             if (STATE.countdownTimerId) {
                 clearInterval(STATE.countdownTimerId);
                 STATE.countdownTimerId = null;
@@ -1739,13 +2044,11 @@
             DOM.photoboothCountdown.classList.remove("is-showing");
             DOM.photoboothFlash.classList.remove("is-flashing");
 
-            // Kosongkan kanvas hujan
             const ctx = DOM.rainCanvas.getContext("2d");
             if (ctx) {
                 ctx.clearRect(0, 0, DOM.rainCanvas.width, DOM.rainCanvas.height);
             }
 
-            // Tutup UI Photobooth & Modal Preview
             DOM.rainCanvas.classList.remove("is-active");
             DOM.photoboothUI.classList.remove("is-active");
             closePhotoboothPreviewModal();
@@ -1753,7 +2056,6 @@
 
         function closePhotoboothPreviewModal() {
             DOM.photoboothPreviewModal.classList.remove("is-open");
-            // Bebaskan referensi data URL gambar besar dari memori DOM
             DOM.capturedPhotoPreview.removeAttribute("src");
             STATE.lastCapturedDataURL = null;
         }
@@ -1772,7 +2074,6 @@
             STATE.baselineFrameData = null;
             resetStabilityTracker();
 
-            // Bersihkan seluruh modal, hujan partikel, dan sub-screen Tahap 5
             closeNoteDetailModal();
             cleanupPhotoboothResources();
             DOM.stage5ChoiceScreen.classList.remove("is-visible");
@@ -1792,7 +2093,7 @@
 
             DOM.floatingContainer.classList.remove("is-visible");
 
-            updateFooterInstruction(CONFIG.instructions.stage1, true);
+            updateFooterInstruction(t().instructions.stage1, true);
             DOM.startOverlay.classList.add("is-hidden");
 
             startDetectionLoop();
@@ -1835,7 +2136,7 @@
             STATE.stageEnteredAt = performance.now();
             STATE.baselineFrameData = null;
             resetStabilityTracker();
-            updateFooterInstruction(CONFIG.instructions.stage2, true);
+            updateFooterInstruction(t().instructions.stage2, true);
         }
 
         // TAHAP 4: Kertas Notes Terdeteksi -> Munculkan 11 Elemen Floating Parfum Interaktif
@@ -1847,32 +2148,27 @@
             resetStabilityTracker();
 
             DOM.floatingContainer.classList.add("is-visible");
-            updateFooterInstruction(CONFIG.instructions.stage3, true);
+            updateFooterInstruction(t().instructions.stage3, true);
         }
 
         // TAHAP 5: Perfume Terdeteksi -> Hentikan AI & Buka Layar Pilihan Dua Section
         function enterStage5_ChoiceMenu() {
-            // Bisa dipanggil dari Stage 4 (deteksi selesai) ataupun dari sub-mode Stage 5 (kembali ke menu)
             if (STATE.currentStage !== 4 && STATE.currentStage !== 5) return;
             STATE.currentStage = 5;
             STATE.stage5SubMode = "menu";
             STATE.stageEnteredAt = performance.now();
 
-            // Hentikan loop deteksi AI & tutup modal deskripsi aroma Tahap 4 secara otomatis
             stopDetectionLoop();
             closeNoteDetailModal();
             cleanupPhotoboothResources();
 
-            // Sembunyikan 11 floating notes & kapsul instruksi bawah
             DOM.floatingContainer.classList.remove("is-visible");
             updateFooterInstruction("", false);
 
-            // Pastikan audio gamelan tetap menyala
             if (DOM.gamelanAudio.paused) {
                 DOM.gamelanAudio.play().catch(() => {});
             }
 
-            // Sembunyikan QR screen jika sedang terbuka, tampilkan Layar Menu Pilihan
             DOM.qrContainer.classList.remove("is-visible");
             DOM.stage5ChoiceScreen.classList.add("is-visible");
             DOM.resetBtn.classList.add("is-visible");
@@ -1900,7 +2196,7 @@
 
             cleanupPhotoboothResources();
             DOM.stage5ChoiceScreen.classList.remove("is-visible");
-            DOM.resetBtn.classList.remove("is-visible"); // Sudah tersedia tombol Restart khusus di layar QR
+            DOM.resetBtn.classList.remove("is-visible");
             DOM.qrContainer.classList.add("is-visible");
         }
 
@@ -1933,7 +2229,7 @@
         function createRainParticle(spawnAboveScreen = true) {
             const notesList = CONFIG.assets.floatingNotes;
             const filename = notesList[Math.floor(Math.random() * notesList.length)];
-            const size = 46 + Math.random() * 54; // 46px - 100px
+            const size = 46 + Math.random() * 54;
             const viewW = window.innerWidth;
             const viewH = window.innerHeight;
 
@@ -1942,12 +2238,12 @@
                 x: Math.random() * viewW,
                 y: spawnAboveScreen ? -(size + Math.random() * viewH * 0.85) : Math.random() * viewH,
                 size,
-                speedY: 75 + Math.random() * 125, // piksel per detik
+                speedY: 75 + Math.random() * 125,
                 swayAmp: 12 + Math.random() * 24,
                 swayFreq: 0.8 + Math.random() * 1.4,
                 swayPhase: Math.random() * Math.PI * 2,
                 rotation: Math.random() * Math.PI * 2,
-                rotationSpeed: (Math.random() - 0.5) * 1.4, // radian per detik
+                rotationSpeed: (Math.random() - 0.5) * 1.4,
                 opacity: 0.82 + Math.random() * 0.18
             };
         }
@@ -1955,7 +2251,6 @@
         function startNotesRainEngine() {
             syncRainCanvasResolution();
 
-            // Inisialisasi 26 partikel hujan notes agar tampak kaya namun tetap ringan di 60 FPS
             const particleCount = window.innerWidth < 768 ? 18 : 26;
             STATE.rainParticles = [];
             for (let i = 0; i < particleCount; i++) {
@@ -1986,7 +2281,6 @@
 
                     const drawX = p.x + Math.sin(p.swayPhase) * p.swayAmp;
 
-                    // Daur ulang partikel jika melewati batas bawah layar
                     if (p.y - p.size > viewH) {
                         Object.assign(p, createRainParticle(true));
                         p.y = -p.size;
@@ -2035,7 +2329,6 @@
         }
 
         function captureCompositePhoto() {
-            // Efek kilatan kamera (flash)
             DOM.photoboothFlash.classList.add("is-flashing");
             setTimeout(() => {
                 DOM.photoboothFlash.classList.remove("is-flashing");
@@ -2045,14 +2338,13 @@
             const viewH = window.innerHeight;
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-            // Gunakan <canvas> sementara yang langsung dibersihkan setelah ekspor dataURL
             const tempCanvas = document.createElement("canvas");
             tempCanvas.width = Math.floor(viewW * dpr);
             tempCanvas.height = Math.floor(viewH * dpr);
             const ctx = tempCanvas.getContext("2d");
             ctx.scale(dpr, dpr);
 
-            // 1. Gambar Frame Webcam dengan proporsi object-fit: cover & efek mirror (scaleX(-1))
+            // 1. Frame Webcam
             const vw = DOM.webcamVideo.videoWidth || viewW;
             const vh = DOM.webcamVideo.videoHeight || viewH;
             const screenRatio = viewW / viewH;
@@ -2073,7 +2365,7 @@
             ctx.drawImage(DOM.webcamVideo, sx, sy, sWidth, sHeight, 0, 0, viewW, viewH);
             ctx.restore();
 
-            // 2. Gambar Posisi & Rotasi Elemen Falling Notes tepat pada detik pemotretan
+            // 2. Falling Notes
             for (let i = 0; i < STATE.rainParticles.length; i++) {
                 const p = STATE.rainParticles[i];
                 const img = STATE.preloadedNoteImages[p.filename];
@@ -2092,14 +2384,13 @@
                 }
             }
 
-            // 3. Gambar Header Banner (header.png) di bagian atas sebagai bingkai resmi
+            // 3. Header Banner
             const headerImg = STATE.headerImageObj || DOM.headerImg;
             if (headerImg && headerImg.complete && headerImg.naturalWidth > 0) {
                 const headerRect = DOM.headerImg.getBoundingClientRect();
                 const targetW = viewW;
                 const targetH = headerRect.height > 0 ? headerRect.height : (viewW * (headerImg.naturalHeight / headerImg.naturalWidth));
 
-                // Replikasi object-fit: cover; object-position: top center
                 const imgRatio = headerImg.naturalWidth / headerImg.naturalHeight;
                 const boxRatio = targetW / targetH;
                 let hsx = 0, hsy = 0, hsW = headerImg.naturalWidth, hsH = headerImg.naturalHeight;
@@ -2109,13 +2400,12 @@
                     hsx = (headerImg.naturalWidth - hsW) / 2;
                 } else {
                     hsH = headerImg.naturalWidth / boxRatio;
-                    hsy = 0; // top center
+                    hsy = 0;
                 }
 
                 ctx.drawImage(headerImg, hsx, hsy, hsW, hsH, 0, 0, targetW, targetH);
             }
 
-            // Ekspor ke PNG & bebaskan buffer canvas sementara
             try {
                 STATE.lastCapturedDataURL = tempCanvas.toDataURL("image/png");
                 DOM.capturedPhotoPreview.src = STATE.lastCapturedDataURL;
@@ -2210,7 +2500,6 @@
             return STATE.aiCanvas;
         }
 
-        // Hitung perbedaan visual area tengah (56..168) terhadap baseline awal stage
         function computeCenterSceneDifference() {
             const currentData = STATE.aiCtx.getImageData(56, 56, 112, 112).data;
             if (!STATE.baselineFrameData) {
@@ -2234,7 +2523,6 @@
 
             const elapsedSinceStage = performance.now() - STATE.stageEnteredAt;
 
-            // Jeda 1.3 detik setelah transisi stage sebelum merekam baseline latar kosong
             if (elapsedSinceStage < 1300) {
                 return;
             }
@@ -2242,7 +2530,6 @@
             const inputElement = captureMirroredFrameForAI();
             const sceneDiff = computeCenterSceneDifference();
 
-            // 200ms pertama dipakai hanya untuk mengunci gambar latar kosong sebagai baseline
             if (elapsedSinceStage < 1500) {
                 return;
             }
