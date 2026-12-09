@@ -1251,7 +1251,7 @@
             <div class="brand-subtitle">Project 1945</div>
             <h1 class="brand-title">The Bloom of Princess Java</h1>
             <p id="start-brand-desc" class="brand-desc">
-                Tolong nyalakan izin akses kamera &amp; audio untuk memulai pengalaman situs web interaktif The Bloom of Princess Java.
+                Izinkan akses kamera &amp; audio untuk memulai pengalaman menjadi Princess of Java.
             </p>
             <button id="btn-start-experience" type="button" disabled>
                 Memuat Aset...
@@ -1263,7 +1263,6 @@
 
     <!-- Audio Gamelan Looping -->
     <audio id="bg-gamelan-audio" preload="auto" loop></audio>
-    <!-- Audio Spray Parfum Looping Berkala (Tahap 4) -->
     <audio id="sfx-spray-audio" preload="auto"></audio>
 
     <script>
@@ -1274,33 +1273,33 @@
          */
         const TRANSLATIONS = {
             id: {
-                startDesc: "Tolong nyalakan izin akses kamera & audio untuk memulai pengalaman situs web interaktif The Bloom of Princess Java.",
-                btnLoading: "Memuat Aset...",
-                btnStartReady: "Mulai!",
+                startDesc: "Izinkan akses kamera & audio untuk memulai pengalaman menjadi Princess of Java.",
+                btnLoading: "Sang Bakal Princess telah tiba!",
+                btnStartReady: "Mulai",
                 btnActivatingCam: "Mengaktifkan Kamera...",
                 btnRetry: "Coba Lagi",
                 btnStartFallback: "Mulai Pengalaman",
-                loadingInit: "Menyiapkan model AI & aset visual...",
-                loadingModel: "Memuat model Teachable Machine...",
-                loadingAssets: "Memuat aset visual & audio...",
-                loadingDone: "Siap dimulai!",
+                loadingInit: "Menyiapkan kerajaan...",
+                loadingModel: "Menyiapkan kerajaan...",
+                loadingAssets: "Menyiapkan kerajaan...",
+                loadingDone: "Siap memasuki kerajaan!",
                 errAssetMissing: (file) => `File "${file}" tidak ditemukan. Pastikan nama file dan huruf besar/kecilnya sama persis di folder root.`,
-                errModelLoad: "Gagal memuat model AI. Pastikan koneksi internet aktif dan URL model Teachable Machine valid.",
+                errModelLoad: "Gagal memuat model.",
                 errCameraDenied: "Akses kamera ditolak atau tidak tersedia. Mohon izinkan penggunaan kamera pada pengaturan browser Anda.",
                 instructions: {
-                    stage1: "Tunjukkan Kotaknya",
-                    stage2: "Tunjukkan Kartu Notes",
-                    stage3: "Tunjukkan Parfumnya"
+                    stage1: "Tunjukkan Kotaknya!",
+                    stage2: "Tunjukkan Kartu Notes!",
+                    stage3: "Tunjukkan Parfumnya!"
                 },
                 ariaExploreNote: (name) => `Pelajari aroma ${name}`,
                 ariaCloseNote: "Tutup deskripsi aroma",
                 choiceEyebrow: "SANG PUTRI TELAH TERJELMA",
                 choiceTitle: "Selamat Datang, Princess of Java!",
                 pbCardTitle: "POTRET SANG PUTRI",
-                pbCardDesc: "Biarkan keindahanmu terlukis dalam sebuah potret.",
+                pbCardDesc: "Biarkan keindahanmu sebagai Sang Princess of Java terlukis dalam sebuah potret.",
                 btnOpenPb: "Abadikan Pesonamu",
                 voucherCardTitle: "PERSEMBAHAN KERAJAAN",
-                voucherCardDesc: "Sebagai tanda berakhirnya perjalananmu, terimalah persembahan istimewa dari Project 1945.",
+                voucherCardDesc: "Sebagai tanda berakhirnya perjalananmu, terimalah persembahan dari Project 1945.",
                 btnOpenVoucher: "Terima Persembahan",
                 btnBackMenu: "← Kembali ke Menu Pilihan",
                 btnPbBackMenu: "← Menu Pilihan",
@@ -1312,16 +1311,16 @@
                 defaultNoteDesc: "Esensi wangi khas Princess Java."
             },
             en: {
-                startDesc: "Please enable camera & audio permissions to begin The Bloom of Princess Java interactive web experience.",
-                btnLoading: "Loading Assets...",
-                btnStartReady: "Start!",
+                startDesc: "Grant permission to unveil your journey as the Princess of Java.",
+                btnLoading: "Behold, Princess-to-Be!",
+                btnStartReady: "Start",
                 btnActivatingCam: "Activating Camera...",
                 btnRetry: "Try Again",
                 btnStartFallback: "Start Experience",
-                loadingInit: "Preparing AI model & visual assets...",
-                loadingModel: "Loading Teachable Machine model...",
-                loadingAssets: "Loading visual & audio assets...",
-                loadingDone: "Ready to begin!",
+                loadingInit: "Behold, Princess-to-Be...",
+                loadingModel: "Loading...",
+                loadingAssets: "Transforming...",
+                loadingDone: "Ready to transform!",
                 errAssetMissing: (file) => `File "${file}" was not found. Please ensure the exact filename and casing exist in the root folder.`,
                 errModelLoad: "Failed to load the AI model. Please check your internet connection and Teachable Machine model URL.",
                 errCameraDenied: "Camera access denied or unavailable. Please allow camera permissions in your browser settings.",
@@ -1421,15 +1420,15 @@
                     name: "Amber",
                     category: "Base Note",
                     description: {
-                        id: "Hangat, resinous, dan sensual dengan sentuhan manis keemasan yang memberi kesan mewah serta tahan lama.",
+                        id: "Memiliki aroma manis, hangat, dan beraroma seperti getah pohon (resinous)",
                         en: "Warm, resinous, and sensual with a golden sweet touch that evokes long-lasting luxury."
                     }
                 },
                 "blossom.png": {
-                    name: "Blossom",
+                    name: "Orange Blossom",
                     category: "Top Note",
                     description: {
-                        id: "Lembut, ringan, dan segar seperti kelopak bunga yang baru mekar di pagi hari.",
+                        id: "Memiliki aroma lembut, manis ringan, segar, dan tidak terlalu menyengat.",
                         en: "Soft, airy, and fresh like delicate flower petals blooming at dawn."
                     }
                 },
@@ -1437,7 +1436,7 @@
                     name: "Jasmine",
                     category: "Middle Note",
                     description: {
-                        id: "Floral putih yang anggun, eksotis, dan feminin dengan nuansa harum melati keraton yang memikat.",
+                        id: "Memiliki aroma manis, lembut, hangat, dan khas harum melati keraton yang memikat.",
                         en: "Graceful, exotic, and feminine white floral carrying the enchanting scent of royal Javanese jasmine."
                     }
                 },
@@ -1445,7 +1444,7 @@
                     name: "Musk",
                     category: "Base Note",
                     description: {
-                        id: "Lembut, creamy, dan menenangkan seperti aroma kulit hangat yang bersih dan intim.",
+                        id: "Memiliki aroma hangat, lembut, dan bersih.",
                         en: "Velvety, creamy, and comforting like the clean, intimate warmth of skin."
                     }
                 },
@@ -1453,15 +1452,15 @@
                     name: "Neroli",
                     category: "Top Note",
                     description: {
-                        id: "Segar, sedikit citrusy, dan floral pahit-manis dari bunga jeruk yang membangkitkan energi elegan.",
-                        en: "Crisp, subtly citrusy, and bittersweet orange blossom floral that awakens an elegant radiance."
+                        id: "Beraroma segar, floral, dan citrus yang lembut .",
+                        en: "Crisp, subtly citrusy, and bittersweet floral that awakens an elegant radiance."
                     }
                 },
                 "orange.png": {
-                    name: "Orange",
+                    name: "Bitter Orange",
                     category: "Top Note",
                     description: {
-                        id: "Cerah, juicy, dan menyegarkan dengan karakter jeruk manis yang ceria.",
+                        id: "Segar, juicy, dan menyegarkan dengan karakter jeruk manis yang ceria.",
                         en: "Bright, juicy, and uplifting with a cheerful sweet citrus character."
                     }
                 },
@@ -1469,7 +1468,7 @@
                     name: "Peach",
                     category: "Top Note",
                     description: {
-                        id: "Manis lembut, velvety, dan fruity yang memberi kesan hangat, ceria, dan menggoda.",
+                        id: "Memiliki aroma manis, lembut, creamy, dan fruity.",
                         en: "Softly sweet, velvety, and fruity, imparting a warm, vibrant, and alluring charm."
                     }
                 },
@@ -1477,7 +1476,7 @@
                     name: "Pear",
                     category: "Top Note",
                     description: {
-                        id: "Segar, renyah, dan manis ringan berair yang memberikan kesan bersih dan modern.",
+                        id: "Memiliki aroma manis ringan, segar, dan fruity.",
                         en: "Crisp, succulent, and lightly sweet with a clean, modern freshness."
                     }
                 },
@@ -1493,7 +1492,7 @@
                     name: "Tuberose",
                     category: "Middle Note",
                     description: {
-                        id: "Floral sedap malam yang kaya, creamy, dan memabukkan dengan aura anggun nan memikat.",
+                        id: "Floral sedap malam memiliki aroma yang segar, clean, dan sedikit spicy.",
                         en: "Rich, creamy, and intoxicating night-blooming tuberose with a majestic, captivating aura."
                     }
                 },
@@ -1501,7 +1500,7 @@
                     name: "Vanilla",
                     category: "Base Note",
                     description: {
-                        id: "Manis lembut, hangat, dan comforting yang membalut seluruh komposisi aroma menjadi harmonis.",
+                        id: "Memiliki aroma manis, hangat, dan creamy.",
                         en: "Softly sweet, warm, and comforting, enveloping the entire fragrance composition in harmony."
                     }
                 }
@@ -1568,8 +1567,6 @@
             countdownTimerId: null,
             isCapturing: false,
             lastCapturedDataURL: null,
-
-            // Interval Audio Spray Parfum (Tahap 4)
             sprayLoopTimerId: null
         };
 
@@ -2092,11 +2089,6 @@
             STATE.lastCapturedDataURL = null;
         }
 
-        /**
-         * ==========================================================================
-         * KONTROL AUDIO SPRAY PARFUM BERKALA (SETIAP 4.5 DETIK DI TAHAP 4)
-         * ==========================================================================
-         */
         function playSingleSpraySound() {
             if (STATE.currentStage !== 4) return;
             try {
@@ -2111,16 +2103,14 @@
 
         function startSprayAudioLoop() {
             stopSprayAudioLoop();
-            // Putar pertama kali segera saat memasuki Tahap 4
             playSingleSpraySound();
-            // Ulangi setiap 4.5 detik (4500 ms) selama masih di Tahap 4
             STATE.sprayLoopTimerId = setInterval(() => {
                 if (STATE.currentStage === 4) {
                     playSingleSpraySound();
                 } else {
                     stopSprayAudioLoop();
                 }
-            }, 4500);
+            }, 4500); // Ubah 4500 (4,5 detik) jika ingin jeda 4000 (4 detik) atau 5000 (5 detik)
         }
 
         function stopSprayAudioLoop() {
@@ -2233,7 +2223,7 @@
             STATE.currentStage = 5;
             STATE.stage5SubMode = "menu";
             STATE.stageEnteredAt = performance.now();
-
+            
             stopSprayAudioLoop();
             stopDetectionLoop();
             closeNoteDetailModal();
