@@ -417,7 +417,7 @@
         }
 
         /* ==========================================================================
-           TAHAP 5B: LAYAR VOUCHER QR PROPORSIONAL (z-index: 25)
+           TAHAP 5B: LAYAR VOUCHER QR PROPORSIONAL + EFEK BERCAK SPRAY BACKGROUND (z-index: 25)
            ========================================================================== */
         #qr-screen-container {
             position: absolute;
@@ -430,6 +430,7 @@
             align-items: center;
             justify-content: center;
             padding: 14vh 20px 28px;
+            overflow: hidden;
             opacity: 0;
             visibility: hidden;
             z-index: 25;
@@ -442,7 +443,44 @@
             pointer-events: auto;
         }
 
+        /* Layer Latar Belakang Bercak Spray (Berada DI BELAKANG QR Code & Tombol) */
+        #qr-spray-stains-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Layer paling bawah di dalam #qr-screen-container */
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Animasi Munculnya Bercak Semprotan Parfum */
+        @keyframes sprayMistBurst {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.25);
+            }
+            28% {
+                opacity: 0.92;
+                transform: translate(-50%, -50%) scale(1.06);
+            }
+            100% {
+                opacity: 0.85;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .spray-stain-cluster {
+            position: absolute;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: sprayMistBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: transform, opacity;
+        }
+
         .qr-frame-wrapper {
+            position: relative;
+            z-index: 10; /* Pastikan selalu di depan bercak spray */
             flex: 1 1 auto;
             min-height: 0;
             width: 100%;
@@ -454,6 +492,8 @@
         }
 
         #qr-code-img {
+            position: relative;
+            z-index: 10;
             max-width: 100%;
             max-height: 100%;
             width: auto;
@@ -466,12 +506,13 @@
         }
 
         .qr-actions-bar {
+            position: relative;
+            z-index: 12; /* Pastikan tombol selalu di depan bercak spray */
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
             gap: 12px;
-            z-index: 26;
         }
 
         /* ==========================================================================
@@ -1151,8 +1192,11 @@
             </div>
         </section>
 
-        <!-- TAHAP 5B: LAYAR QR VOUCHER -->
+        <!-- TAHAP 5B: LAYAR QR VOUCHER + BACKGROUND BERCAK SPRAY -->
         <div id="qr-screen-container">
+            <!-- Wadah bercak spray di belakang QR Code -->
+            <div id="qr-spray-stains-layer" aria-hidden="true"></div>
+
             <div class="qr-frame-wrapper">
                 <img id="qr-code-img" alt="Scan QR Code Voucher">
             </div>
@@ -1261,7 +1305,7 @@
         </div>
     </section>
 
-    <!-- Audio Gamelan Looping -->
+    <!-- Audio Gamelan Looping & Efek Semprotan Parfum -->
     <audio id="bg-gamelan-audio" preload="auto" loop></audio>
     <audio id="sfx-spray-audio" preload="auto"></audio>
 
@@ -1604,6 +1648,7 @@
             btnOpenVoucher: document.getElementById("btn-open-voucher"),
 
             qrContainer: document.getElementById("qr-screen-container"),
+            qrSprayStainsLayer: document.getElementById("qr-spray-stains-layer"),
             qrCodeImg: document.getElementById("qr-code-img"),
             btnQrBackMenu: document.getElementById("btn-qr-back-menu"),
             btnQrRestart: document.getElementById("btn-qr-restart"),
@@ -2089,8 +2134,121 @@
             STATE.lastCapturedDataURL = null;
         }
 
-        function playSingleSpraySound() {
-            if (STATE.currentStage !== 4) return;
+        /**
+         * ==========================================================================
+         * EFEK AUDIO SPRAY & BERCAK EMBUN DI BACKGROUND LAYAR QR CODE
+         * ==========================================================================
+         */
+        function clearQrSprayStains() {
+            if (DOM.qrSprayStainsLayer) {
+                DOM.qrSprayStainsLayer.innerHTML = "";
+            }
+        }
+
+        /**
+         * Membuat satu titik klaster bercak semprotan parfum di area background layar QR
+         * (selalu berada di z-index: 1 di belakang QR code, tidak menutupi QR)
+         */
+        function spawnQrSprayStain() {
+            if (STATE.currentStage !== 5 || STATE.stage5SubMode !== "voucher") return;
+            if (!DOM.qrSprayStainsLayer) return;
+
+            // Tentukan titik pusat klaster semprotan secara acak di seluruh layar background
+            // Menghindari terlalu mepet pinggir agar embun terlihat natural
+            const centerX = 8 + Math.random() * 84; // 8% - 92%
+            const centerY = 12 + Math.random() * 76; // 12% - 88%
+            const clusterSize = 110 + Math.random() * 90; // 110px - 200px
+            const rotation = Math.floor(Math.random() * 360);
+
+            const cluster = document.createElement("div");
+            cluster.className = "spray-stain-cluster";
+            cluster.style.left = `${centerX}%`;
+            cluster.style.top = `${centerY}%`;
+            cluster.style.width = `${clusterSize}px`;
+            cluster.style.height = `${clusterSize}px`;
+
+            // Buat SVG organiknya: kabut halus + butiran-butiran embun mikro di satu titik semprotan
+            const svgNS = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNS, "svg");
+            svg.setAttribute("viewBox", "0 0 200 200");
+            svg.setAttribute("width", "100%");
+            svg.setAttribute("height", "100%");
+            svg.style.transform = `rotate(${rotation}deg)`;
+            svg.style.overflow = "visible";
+
+            // Definisikan radial gradient lembut untuk kabut semprotan
+            const defs = document.createElementNS(svgNS, "defs");
+            const gradId = `mist-grad-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+            const radialGrad = document.createElementNS(svgNS, "radialGradient");
+            radialGrad.setAttribute("id", gradId);
+            radialGrad.setAttribute("cx", "50%");
+            radialGrad.setAttribute("cy", "50%");
+            radialGrad.setAttribute("r", "50%");
+
+            const stop1 = document.createElementNS(svgNS, "stop");
+            stop1.setAttribute("offset", "0%");
+            stop1.setAttribute("stop-color", "#ca8887");
+            stop1.setAttribute("stop-opacity", "0.34");
+
+            const stop2 = document.createElementNS(svgNS, "stop");
+            stop2.setAttribute("offset", "55%");
+            stop2.setAttribute("stop-color", "#d89c9b");
+            stop2.setAttribute("stop-opacity", "0.14");
+
+            const stop3 = document.createElementNS(svgNS, "stop");
+            stop3.setAttribute("offset", "100%");
+            stop3.setAttribute("stop-color", "#ca8887");
+            stop3.setAttribute("stop-opacity", "0");
+
+            radialGrad.appendChild(stop1);
+            radialGrad.appendChild(stop2);
+            radialGrad.appendChild(stop3);
+            defs.appendChild(radialGrad);
+            svg.appendChild(defs);
+
+            // 1. Kabut dasar (base mist cloud) di titik pusat semprotan
+            const mistCloud = document.createElementNS(svgNS, "circle");
+            mistCloud.setAttribute("cx", "100");
+            mistCloud.setAttribute("cy", "100");
+            mistCloud.setAttribute("r", "88");
+            mistCloud.setAttribute("fill", `url(#${gradId})`);
+            svg.appendChild(mistCloud);
+
+            // 2. Butiran titik-titik percikan semprotan (droplets) terkonsentrasi di sekitar titik pusat
+            const dropletCount = 26 + Math.floor(Math.random() * 14);
+            for (let i = 0; i < dropletCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                // Distribusi Gaussian-like agar lebih padat di titik tengah semprotan
+                const radiusDist = Math.pow(Math.random(), 0.72) * 82;
+                const dx = 100 + Math.cos(angle) * radiusDist;
+                const dy = 100 + Math.sin(angle) * radiusDist;
+
+                // Ukuran droplet bervariasi (lebih besar dekat pusat, halus di tepi)
+                const sizeFactor = 1 - (radiusDist / 95);
+                const r = (1.2 + Math.random() * 4.5) * (0.55 + sizeFactor * 0.75);
+                const opacity = (0.28 + Math.random() * 0.48) * (0.6 + sizeFactor * 0.4);
+
+                const droplet = document.createElementNS(svgNS, "circle");
+                droplet.setAttribute("cx", dx.toFixed(1));
+                droplet.setAttribute("cy", dy.toFixed(1));
+                droplet.setAttribute("r", r.toFixed(2));
+                droplet.setAttribute("fill", i % 3 === 0 ? "#b37170" : "#ca8887");
+                droplet.setAttribute("fill-opacity", opacity.toFixed(2));
+                svg.appendChild(droplet);
+            }
+
+            cluster.appendChild(svg);
+            DOM.qrSprayStainsLayer.appendChild(cluster);
+        }
+
+        function playSingleSpraySoundAndStain() {
+            // Hanya berbunyi dan memunculkan bercak ketika di tampilan QR code saja
+            if (STATE.currentStage !== 5 || STATE.stage5SubMode !== "voucher") return;
+
+            // 1. Munculkan bercak spray baru di background (bertambah terus setiap bunyi)
+            spawnQrSprayStain();
+
+            // 2. Putar audio spray.mp3
             try {
                 DOM.sprayAudio.currentTime = 0;
                 DOM.sprayAudio.play().catch((err) => {
@@ -2101,19 +2259,22 @@
             }
         }
 
-        function startSprayAudioLoop() {
-            stopSprayAudioLoop();
-            playSingleSpraySound();
+        function startQrSprayAudioLoop() {
+            stopQrSprayAudioLoop();
+            // Semprotan pertama langsung berbunyi & memunculkan bercak saat layar QR muncul
+            playSingleSpraySoundAndStain();
+
+            // Berbunyi berkala & terus menambah bercak selama di tampilan QR Code
             STATE.sprayLoopTimerId = setInterval(() => {
-                if (STATE.currentStage === 4) {
-                    playSingleSpraySound();
+                if (STATE.currentStage === 5 && STATE.stage5SubMode === "voucher") {
+                    playSingleSpraySoundAndStain();
                 } else {
-                    stopSprayAudioLoop();
+                    stopQrSprayAudioLoop();
                 }
-            }, 4500); // Ubah 4500 (4,5 detik) jika ingin jeda 4000 (4 detik) atau 5000 (5 detik)
+            }, 4500); // Interval 4,5 detik per semprotan
         }
 
-        function stopSprayAudioLoop() {
+        function stopQrSprayAudioLoop() {
             if (STATE.sprayLoopTimerId) {
                 clearInterval(STATE.sprayLoopTimerId);
                 STATE.sprayLoopTimerId = null;
@@ -2138,7 +2299,8 @@
             STATE.baselineFrameData = null;
             resetStabilityTracker();
 
-            stopSprayAudioLoop();
+            stopQrSprayAudioLoop();
+            clearQrSprayStains();
             closeNoteDetailModal();
             cleanupPhotoboothResources();
             DOM.stage5ChoiceScreen.classList.remove("is-visible");
@@ -2214,7 +2376,7 @@
 
             DOM.floatingContainer.classList.add("is-visible");
             updateFooterInstruction(t().instructions.stage3, true);
-            startSprayAudioLoop();
+            // Catatan: spray.mp3 tidak lagi diputar di Tahap 4 (hanya di layar QR Code)
         }
 
         // TAHAP 5: Perfume Terdeteksi -> Hentikan AI & Buka Layar Pilihan Dua Section
@@ -2224,7 +2386,8 @@
             STATE.stage5SubMode = "menu";
             STATE.stageEnteredAt = performance.now();
             
-            stopSprayAudioLoop();
+            stopQrSprayAudioLoop();
+            clearQrSprayStains();
             stopDetectionLoop();
             closeNoteDetailModal();
             cleanupPhotoboothResources();
@@ -2246,6 +2409,8 @@
             if (STATE.currentStage !== 5) return;
             STATE.stage5SubMode = "photobooth";
 
+            stopQrSprayAudioLoop();
+            clearQrSprayStains();
             DOM.stage5ChoiceScreen.classList.remove("is-visible");
             DOM.qrContainer.classList.remove("is-visible");
             DOM.resetBtn.classList.remove("is-visible");
@@ -2256,15 +2421,19 @@
             startNotesRainEngine();
         }
 
-        // TAHAP 5 — SUB-MODE 2: VOUCHER QR
+        // TAHAP 5 — SUB-MODE 2: VOUCHER QR (HANYA DI SINI SPRAY.MP3 BERBUNYI & MEMUNCULKAN BERCAK)
         function enterStage5_VoucherMode() {
             if (STATE.currentStage !== 5) return;
             STATE.stage5SubMode = "voucher";
 
             cleanupPhotoboothResources();
+            clearQrSprayStains();
             DOM.stage5ChoiceScreen.classList.remove("is-visible");
             DOM.resetBtn.classList.remove("is-visible");
             DOM.qrContainer.classList.add("is-visible");
+
+            // Mulai audio spray.mp3 & akumulasi bercak spray di background layar QR
+            startQrSprayAudioLoop();
         }
 
         function updateFooterInstruction(text, visible) {
