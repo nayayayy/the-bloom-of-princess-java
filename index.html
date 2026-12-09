@@ -52,18 +52,18 @@
            Layer 3 (z-index: 20) : Closed Gate Still, Opened Gate Video, Stage 5 Menu & QR Screen
            Layer 4 (z-index: 30) : Header Banner, Dynamic Instruction Footer, Note Modal, Photobooth UI
            Layer 5 (z-index: 40) : Start Experience Overlay
-           Layer 6 (z-index: 45) : Global Bilingual Switcher Pill (Top-Right Floating)
+           Layer 6 (z-index: 45) : Global Bilingual Switcher Pill (Bottom-Left Floating)
            ========================================================================== */
 
-        /* --- LANGUAGE SWITCHER PILL (z-index: 45) --- */
+        /* --- LANGUAGE SWITCHER PILL (z-index: 45 - BOTTOM LEFT) --- */
         #lang-switcher-container {
             position: fixed;
-            top: clamp(14px, 2.2vh, 24px);
-            right: clamp(14px, 2.2vw, 24px);
+            bottom: clamp(16px, 2.5vh, 24px);
+            left: clamp(16px, 2.2vw, 24px);
             z-index: 45;
             display: inline-flex;
             align-items: center;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1.5px solid rgba(202, 136, 135, 0.65);
@@ -737,14 +737,11 @@
 
         .photobooth-bottom-bar {
             position: fixed;
-            bottom: 30px;
+            bottom: 28px;
             left: 0;
             right: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            padding: 0 24px;
+            height: 78px;
+            display: block;
             pointer-events: none;
         }
 
@@ -752,7 +749,17 @@
             pointer-events: auto;
         }
 
+        #btn-pb-back-menu {
+            position: fixed;
+            bottom: 84px;
+            left: clamp(16px, 2.2vw, 24px);
+        }
+
         #btn-capture-photo {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
             width: 78px;
             height: 78px;
             border-radius: 50%;
@@ -768,12 +775,12 @@
         }
 
         #btn-capture-photo:hover:not(:disabled) {
-            transform: scale(1.07);
+            transform: translateX(-50%) scale(1.07);
             box-shadow: 0 16px 36px rgba(202, 136, 135, 0.6);
         }
 
         #btn-capture-photo:active:not(:disabled) {
-            transform: scale(0.95);
+            transform: translateX(-50%) scale(0.95);
         }
 
         #btn-capture-photo:disabled {
@@ -863,7 +870,7 @@
 
         #ai-debug-badge {
             position: fixed;
-            bottom: 20px;
+            bottom: 72px;
             left: 20px;
             z-index: 35;
             background: rgba(26, 18, 18, 0.72);
@@ -1018,8 +1025,8 @@
            ========================================================================== */
         @media (max-width: 768px) {
             #lang-switcher-container {
-                top: 10px;
-                right: 10px;
+                bottom: 12px;
+                left: 12px;
                 padding: 3px;
             }
             .lang-btn {
@@ -1030,9 +1037,20 @@
                 max-height: 9vh;
             }
             #instruction-capsule {
-                bottom: 28px;
-                padding: 10px 34px;
-                min-width: 220px;
+                bottom: 58px;
+                padding: 10px 30px;
+                min-width: 210px;
+            }
+            #btn-pb-back-menu {
+                bottom: 62px;
+                left: 12px;
+                padding: 9px 16px;
+                font-size: 0.82rem;
+            }
+            #btn-capture-photo {
+                bottom: 20px;
+                width: 70px;
+                height: 70px;
             }
             .floating-item {
                 width: clamp(62px, 16vw, 96px);
@@ -1060,7 +1078,7 @@
 <body>
 
     <!-- ======================================================================
-         GLOBAL LANGUAGE SWITCHER PILL (z-index: 45 - TOP RIGHT FLOATING)
+         GLOBAL LANGUAGE SWITCHER PILL (z-index: 45 - BOTTOM LEFT FLOATING)
          ====================================================================== -->
     <div id="lang-switcher-container" role="group" aria-label="Pilihan Bahasa / Language Switcher">
         <button id="btn-lang-id" type="button" class="lang-btn is-active" data-lang="id" aria-pressed="true">ID</button>
@@ -1090,8 +1108,8 @@
         <!-- TAHAP 5A: LAYAR MENU PILIHAN DUA SECTION -->
         <section id="stage5-choice-screen" aria-label="Menu Pilihan Pengalaman">
             <div class="choice-header">
-                <div id="choice-eyebrow" class="choice-eyebrow">SANG PUTRI TELAH TERJELMA</div>
-                <h2 id="choice-title" class="choice-title">Selamat Datang, Princess of Java!</h2>
+                <div id="choice-eyebrow" class="choice-eyebrow">The Essence Revealed</div>
+                <h2 id="choice-title" class="choice-title">Lanjutkan Perjalanan Princess Java Anda</h2>
             </div>
 
             <div class="choice-grid">
@@ -1103,12 +1121,12 @@
                             <circle cx="12" cy="13" r="4"></circle>
                         </svg>
                     </div>
-                    <h3 id="pb-card-title" class="choice-card-title">POTRET SANG PUTRI</h3>
+                    <h3 id="pb-card-title" class="choice-card-title">Royal Javanese Photobooth</h3>
                     <p id="pb-card-desc" class="choice-card-desc">
-                        Biarkan keindahanmu terlukis dalam sebuah potret. Abadikan jelmaan dirimu sebagai Sang Princess of Java, bersama semerbak harum dan keanggunan yang kini menjadi bagian dari kisahmu.
+                        Abadikan momenmu bersama hujan kelopak &amp; esensi aroma Princess Java.
                     </p>
                     <button id="btn-open-photobooth" type="button" class="btn-brand-primary">
-                        Abadikan Pesonamu
+                        Buka Photobooth
                     </button>
                 </article>
 
@@ -1122,12 +1140,12 @@
                             <rect x="3" y="14" width="7" height="7"></rect>
                         </svg>
                     </div>
-                    <h3 id="voucher-card-title" class="choice-card-title">PERSEMBAHAN KERAJAAN</h3>
+                    <h3 id="voucher-card-title" class="choice-card-title">Claim Your Voucher</h3>
                     <p id="voucher-card-desc" class="choice-card-desc">
-                        Sebagai tanda berakhirnya perjalananmu, terimalah persembahan istimewa dari Project 1945. Pindai QR Code untuk memperoleh voucher khusus sebagai buah tangan dari istana.
+                        Scan QR Code untuk mendapatkan penawaran spesial Project 1945.
                     </p>
                     <button id="btn-open-voucher" type="button" class="btn-brand-primary">
-                        Terima Persembahan
+                        Lihat Voucher QR
                     </button>
                 </article>
             </div>
@@ -1158,7 +1176,7 @@
         </header>
 
         <footer id="instruction-capsule" class="is-hidden" role="status" aria-live="polite">
-            <span id="instruction-text">Tunjukkan Kotaknya</span>
+            <span id="instruction-text">Tunjukkan Kotaknya!</span>
             <div id="detection-progress-wrap">
                 <div id="detection-progress-bar"></div>
             </div>
@@ -1277,10 +1295,10 @@
                 choiceEyebrow: "SANG PUTRI TELAH TERJELMA",
                 choiceTitle: "Selamat Datang, Princess of Java!",
                 pbCardTitle: "POTRET SANG PUTRI",
-                pbCardDesc: "Biarkan keindahanmu terlukis dalam sebuah potret. Abadikan jelmaan dirimu sebagai Sang Princess of Java, bersama semerbak harum dan keanggunan yang kini menjadi bagian dari kisahmu.",
+                pbCardDesc: "Biarkan keindahanmu sebagai Sang Princess of Java terlukis dalam sebuah potret.",
                 btnOpenPb: "Abadikan Pesonamu",
                 voucherCardTitle: "PERSEMBAHAN KERAJAAN",
-                voucherCardDesc: "Sebagai tanda berakhirnya perjalananmu, terimalah persembahan istimewa dari Project 1945. Pindai QR Code untuk memperoleh voucher khusus sebagai buah tangan dari istana.",
+                voucherCardDesc: "Sebagai tanda berakhirnya perjalananmu, terimalah persembahan istimewa dari Project 1945.",
                 btnOpenVoucher: "Terima Persembahan",
                 btnBackMenu: "← Kembali ke Menu Pilihan",
                 btnPbBackMenu: "← Menu Pilihan",
@@ -1318,7 +1336,7 @@
                 pbCardDesc: "Capture your moment amidst falling petals & the aromatic essence of Princess Java.",
                 btnOpenPb: "Open Photobooth",
                 voucherCardTitle: "THE ROYAL GIFT",
-                voucherCardDesc: "A special offering awaits you, dear Princess. Scan the QR Code to claim your exclusive Project 1945 voucher, a royal keepsake to commemorate your journey.",
+                voucherCardDesc: "A special offering awaits you, dear Princess.",
                 btnOpenVoucher: "Claim the Gift",
                 btnBackMenu: "← Back to Selection Menu",
                 btnPbBackMenu: "← Selection Menu",
